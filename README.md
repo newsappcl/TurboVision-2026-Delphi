@@ -13,6 +13,7 @@
   * `TTerminal` buffer expanded beyond the classic 16-bit 64 KB limit (up to 2 GB).
   * Native Windows Clipboard integration (`winclpb.pas`) for `TInputLine` and editors.
   * Extended 128-byte application color palette supporting all three dialog schemes (`dpBlueDialog`, `dpCyanDialog`, `dpGrayDialog`) plus custom retro themes (such as classic green-on-black phosphor terminal).
+  * It includes a console that emulates native CMD/DOS commands, provided by the "TOSShellEmulated" class within the "OsShell.pas" unit.
 * **TV WorkShop (Self-Hosted RAD Visual Designer):**
   * Visual design of **Menu Bars**, **Status Lines** (with automatic menu command linking), **Dialogs**, and **Windows**.
   * Support for **16 visual controls** (`TButton`, `TInputLine`, `TLabel`, `TStaticText`, `TColoredText`, `TParamText`, `THistory`, `TProgressBar`, `TRadioButtons`, `TCheckBoxes`, `TMultiCheckBoxes`, `TMemo`, `TListBox`, `TTerminal`, `TOutLine`, `TColorSelector`).
