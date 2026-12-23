@@ -1,0 +1,3760 @@
+ ***** Compiling Project [TVDesign01.TVP] *****
+
+
+ ---> Pascal code for the DPR project: 
+ --> Begin Code: 
+
+program TVDesign01;
+
+{$APPTYPE CONSOLE}
+
+{$LONGSTRINGS ON}
+{$WRITEABLECONST ON}
+{$POINTERMATH ON}
+
+{$R *.res}
+
+uses
+  System.SysUtils,
+  Objects,
+  Drivers,
+  Memory,
+  HistList,
+  Views,
+  Menus,
+  Dialogs,
+  App,
+  GadGets,
+  TVDesign01.Globals in 'TVDesign01.Globals.pas',
+  TVDesign01.Form1 in 'TVDesign01.Form1.pas',
+  TVDesign01.Form2 in 'TVDesign01.Form2.pas',
+  TVDesign01.WSCompiling in 'TVDesign01.WSCompiling.pas',
+  TVDesign01.Form4 in 'TVDesign01.Form4.pas',
+  TVDesign01.Form5 in 'TVDesign01.Form5.pas',
+  TVDesign01.WSStringMaker in 'TVDesign01.WSStringMaker.pas';
+
+type
+  TTVDesign01 = class(TApplication)
+  public
+    Clock: PClockView;
+    Heap: PHeapView;
+    constructor Init; reintroduce;
+    destructor Done; override;
+    procedure HandleEvent(var Event: TEvent); override;
+    procedure Idle; override;
+    procedure InitMenuBar; override;
+    procedure InitStatusLine; override;
+  private
+    procedure ExecForm1;
+    procedure ExecForm2;
+    procedure ExecWSCompiling;
+    procedure ExecForm4;
+    procedure ExecForm5;
+    procedure ExecWSStringMaker;
+  end;
+
+constructor TTVDesign01.Init;
+var
+  R : objects.TRect;
+begin
+  RezStream := TProtectedStream.Init('TVDesign01', TV_RT_RCDATA);
+  RezFile   := TResourceFile.Init(RezStream);
+
+  inherited Init;
+  LoadStringListResource;
+  LoadProjectPalette;
+  LoadHistListResource;
+  MaximizeScreen;
+
+  GetExtent(R);
+  R.A.X := R.B.X - 9;
+  R.B.Y := R.A.Y + 1;
+  Clock := TClockView.Init(R);
+  Insert(Clock);
+
+  GetExtent(R);
+  Dec(R.B.X);
+  R.A.X := R.B.X - 9;
+  R.A.Y := R.B.Y - 1;
+  Heap := THeapView.Init(R);
+  Insert(Heap);
+end;
+
+destructor TTVDesign01.Done;
+begin
+  inherited Done;
+  if RezFile <> nil then
+    RezFile.Done;
+  if RezStream <> nil then
+    RezStream.Done;
+  if RezStrings <> nil then
+    RezStrings.Done;
+end;
+
+procedure TTVDesign01.HandleEvent(var Event: TEvent);
+begin
+  inherited HandleEvent(Event);
+  case Event.What of
+    evMouseDown:
+      begin
+
+      end;
+    evKeyDown:
+      begin
+
+      end;
+    evCommand:
+      begin
+        case Event.Command of
+          cmForm1:
+            begin
+              ExecForm1;
+              ClearEvent(Event);
+            end;
+          cmForm2:
+            begin
+              ExecForm2;
+              ClearEvent(Event);
+            end;
+          cmForm3:
+            begin
+              ExecWSCompiling;
+              ClearEvent(Event);
+            end;
+          cmForm4:
+            begin
+              ExecForm4;
+              ClearEvent(Event);
+            end;
+          cmForm5:
+            begin
+              ExecForm5;
+              ClearEvent(Event);
+            end;
+          cmStrMaker:
+            begin
+              ExecWSStringMaker;
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+    evBroadCast:
+      begin
+
+      end;
+  end;
+end;
+
+procedure TTVDesign01.Idle;
+begin
+  inherited Idle; // Always call the parent.
+end;
+
+procedure TTVDesign01.InitMenuBar;
+var
+  wsMenu : PMenu;
+  R : objects.TRect;
+begin
+  wsMenu := NewMenu(NewSubMenu('~P~roject', hcNoContext, NewMenu(
+  NewItem('~N~ew', '', kbNoKey, cmNew, hcNoContext, 
+  NewItem('~O~pen', 'F3', kbF3, cmOpen, hcNoContext, 
+  NewItem('~S~ave', 'F2', kbF2, cmSave, hcNoContext, 
+  NewItem('Save ~A~s', '', kbNoKey, cmSaveAs, hcNoContext, 
+  NewSubMenu('Forms', hcNoContext, NewMenu(
+  NewItem('Form ~1~', '', kbNoKey, cmForm1, hcForm1, 
+  NewItem('Form ~2~', '', kbNoKey, cmForm2, hcDocx, 
+  NewItem('Form ~3~', '', kbNoKey, cmForm3, hcNoContext, 
+  NewItem('Form ~4~', '', kbNoKey, cmForm4, hcNoContext, 
+  NewItem('Form ~5~', '', kbNoKey, cmForm5, hcNoContext, 
+  NewItem('Form ~6~', '', kbNoKey, cmStrMaker, hcNoContext, 
+  nil))))))),
+  NewLine(
+  NewItem('E~x~it', 'ALT+X', kbAltX, cmQuit, hcNoContext, 
+  nil)))))))),
+  NewSubMenu('~E~dit', hcNoContext, NewMenu(
+  NewItem('~C~opy', 'CTRL+INS', kbCtrlINS, cmCopy, hcCopy, 
+  NewItem('C~u~t', 'SHIFT+DEL', kbShiftDel, cmCut, hcCut, 
+  NewItem('~P~aste', 'SHIFT+INS', kbShiftIns, cmPaste, hcPaste, 
+  NewLine(
+  NewItem('~S~how Clipboard', 'SHIFT+F10', kbShiftF10, cmShowClipboard, hcShowClipboard, 
+  nil)))))), nil)));
+
+  GetExtent(R);
+  R.B.Y := R.A.Y + 1;
+  MenuBar := TMenuBar.Init(R, wsMenu);
+
+  // *** MenuBar from resource file "TVDesign01.TVR" ***
+  //GetExtent(R);
+  //R.B.Y := R.A.Y + 1;
+  //MenuBar := PMenuBar(RezFile.Get('MenuBar'));
+  //MenuBar.ChangeBounds(R);
+end;
+
+procedure TTVDesign01.InitStatusLine;
+var
+  wsStLine : PStatusDef;
+  R : objects.TRect;
+begin
+  wsStLine := NewStatusDef($0000, $0400, 
+  NewStatusKey('~ALT+X~ E~x~it', kbAltX, cmQuit, 
+  NewStatusKey('~F3~ ~O~pen', kbF3, cmOpen, nil)),nil);
+
+  GetExtent(R);
+  R.A.Y := R.B.Y - 1;
+  StatusLine := TStatusLine.Init(R, wsStLine);
+
+  // *** StatusLine from resource file "TVDesign01.TVR" ***
+  //GetExtent(R);
+  //R.A.Y := R.B.Y - 1;
+  //StatusLine := PStatusLine(RezFile.Get('StatusLine'));
+  //StatusLine.ChangeBounds(R);
+end;
+
+{ Private methods }
+
+procedure TTVDesign01.ExecForm1;
+var
+  Data : TRec_Form1;
+  AForm : PForm1;
+begin
+  FillChar(Data, SizeOf(TRec_Form1), 0);
+
+  Data.RInputLine1 := 'Edit Text';
+  Data.RParamText1.P1 := NativeInt(ansiChar(126));
+  Data.RParamText1.P2 := NativeInt(2026);
+  Data.RParamText1.P3 := NativeInt(Objects.NewStr('Turbo Vision WorkShop'));
+  Data.RInputLine2 := 'Combo 2';
+  Data.RBarGauge1.MaxVal := 1050;
+  Data.RBarGauge1.CurVal := 656;
+  Data.RRadioButton1 := 2;
+  Data.RCheckBoxes1 := 7;
+  Data.RMultiCheckBox1 := 228;
+  Data.RMemo1.Length := 168;
+  setLength(Data.RMemo1.Buffer, Data.RMemo1.Length + 1);
+  Data.RMemo1.Buffer := ['0','.','-',' ','H','e','l','l','o',' ','W','o','r','l',
+                         'd',#$0D,#$0A,'1','.','-',' ','H','e','l','l','o',' ','W',
+                         'o','r','l','d',#$0D,#$0A,'2','.','-',' ','H','e','l','l',
+                         'o',' ','W','o','r','l','d',#$0D,#$0A,'3','.','-',' ','H',
+                         'e','l','l','o',' ','W','o','r','l','d',#$0D,#$0A,'4','.',
+                         '-',' ','H','e','l','l','o',' ','W','o','r','l','d',#$0D,
+                         #$0A,'5','.','-',' ','H','e','l','l','o',' ','W','o','r',
+                         'l','d',#$0D,#$0A,'6','.','-',' ','H','e','l','l','o',' ',
+                         'W','o','r','l','d',#$0D,#$0A,'7','.','-',' ','H','e','l',
+                         'l','o',' ','W','o','r','l','d',#$0D,#$0A,'8','.','-',' ',
+                         'H','e','l','l','o',' ','W','o','r','l','d',#$0D,#$0A,'9',
+                         '.','-',' ','H','e','l','l','o',' ','W','o','r','l','d',#0];
+  Data.RListBox1.List := TStringCollection.Init(9, 0);
+  PStringCollection(Data.RListBox1.List).Sorted := False;
+  Data.RListBox1.List.Insert(objects.NewStr('LBox1'));
+  Data.RListBox1.List.Insert(objects.NewStr('LBox2'));
+  Data.RListBox1.List.Insert(objects.NewStr('LBox3'));
+  Data.RListBox1.List.Insert(objects.NewStr('LBox4'));
+  Data.RListBox1.List.Insert(objects.NewStr('LBox5'));
+  Data.RListBox1.List.Insert(objects.NewStr('LBox6'));
+  Data.RListBox1.List.Insert(objects.NewStr('LBox7'));
+  Data.RListBox1.List.Insert(objects.NewStr('LBox8'));
+  Data.RListBox1.List.Insert(objects.NewStr('LBox9'));
+  Data.RListBox1.Selection := 5;
+
+  AForm := TForm1.Init;
+  // *** Form1 from resource file "TVDesign01.TVR" ***
+  // AForm := PForm1(RezFile.Get('Form1'));
+  if Application.ExecuteDialog(AForm, @Data) <> cmCancel then
+  begin
+    { process the result of the dialogue here }
+    { Do not forget to free memory used by pointers. }
+    { Depending on the type of pointer, }
+    { it is recommended to use: }
+    { objects.DisposeStr(PString); }
+    {               OR             }
+    { memory.DisposeBuffer(Pointer); }
+  end;
+  setLength(Data.RMemo1.Buffer, 0);
+  Data.RListBox1.List.Done;
+end;
+
+procedure TTVDesign01.ExecForm2;
+var
+  Data : TRec_Form2;
+  AForm : PForm2;
+  P : PView;
+begin
+  FillChar(Data, SizeOf(TRec_Form2), 0);
+
+  Data.RMemo1.Length := 8;
+  setLength(Data.RMemo1.Buffer, Data.RMemo1.Length + 1);
+  Data.RMemo1.Buffer := ['W','r','i','t','e','.','.','.',#0];
+
+  AForm := TForm2.Init;
+  // *** Form2 from resource file "TVDesign01.TVR" ***
+  // AForm := PForm2(RezFile.Get('Form2'));
+  P := Application.ValidView(AForm);
+  DeskTop.Insert(P);
+  AForm.SetData(Data);
+end;
+
+procedure TTVDesign01.ExecWSCompiling;
+var
+  Data : TRec_WSCompiling;
+  AForm : PWSCompiling;
+  P : PView;
+begin
+  FillChar(Data, SizeOf(TRec_WSCompiling), 0);
+
+  Data.RParamText1.ProjName := NativeInt(Objects.NewStr('ProjectFile'));
+  Data.RParamText1.DesktopMenu := NativeInt(Objects.NewStr('MenuBar'));
+  Data.RParamText1.ItemsMenu := NativeInt(0);
+  Data.RParamText1.stLine := NativeInt(Objects.NewStr('Stline'));
+  Data.RParamText1.ItemsStLine := NativeInt(0);
+  Data.RParamText1.AForms := NativeInt(Objects.NewStr('Forms'));
+  Data.RParamText1.CountForm := NativeInt(0);
+  Data.RParamText1.Controls := NativeInt(Objects.NewStr('Cntl'));
+  Data.RParamText1.CountCntl := NativeInt(0);
+  Data.RBarGauge1.MaxVal := 1;
+  Data.RBarGauge1.CurVal := 0;
+  Data.RParamText2.Process := NativeInt(Objects.NewStr('DPRFILE'));
+  Data.RParamText2.WNG := NativeInt(0);
+
+  AForm := TWSCompiling.Init;
+  // *** WSCompiling from resource file "TVDesign01.TVR" ***
+  // AForm := PWSCompiling(RezFile.Get('WSCompiling'));
+  P := Application.ValidView(AForm);
+  DeskTop.Insert(P);
+  AForm.SetData(Data);
+end;
+
+procedure TTVDesign01.ExecForm4;
+var
+  AForm : PForm4;
+begin
+  AForm := TForm4.Init;
+  // *** Form4 from resource file "TVDesign01.TVR" ***
+  // AForm := PForm4(RezFile.Get('Form4'));
+  if Application.ExecuteDialog(AForm, nil) <> cmCancel then
+  begin
+    { process the result of the dialogue here }
+    { Do not forget to free memory used by pointers. }
+    { Depending on the type of pointer, }
+    { it is recommended to use: }
+    { objects.DisposeStr(PString); }
+    {               OR             }
+    { memory.DisposeBuffer(Pointer); }
+  end;
+end;
+
+procedure TTVDesign01.ExecForm5;
+var
+  Data : TRec_Form5;
+  AForm : PForm5;
+begin
+  FillChar(Data, SizeOf(TRec_Form5), 0);
+
+  Data.RRadioButton1 := 2;
+  Data.RCheckBoxes1 := 0;
+  Data.RInputLine1 := 'Hello World';
+  Data.RListBox1.List := TStringCollection.Init(9, 0);
+  PStringCollection(Data.RListBox1.List).Sorted := False;
+  Data.RListBox1.List.Insert(objects.NewStr('Apple'));
+  Data.RListBox1.List.Insert(objects.NewStr('Orange'));
+  Data.RListBox1.List.Insert(objects.NewStr('Banana'));
+  Data.RListBox1.List.Insert(objects.NewStr('Grape'));
+  Data.RListBox1.List.Insert(objects.NewStr('Peach'));
+  Data.RListBox1.List.Insert(objects.NewStr('Mango'));
+  Data.RListBox1.List.Insert(objects.NewStr('Lemon'));
+  Data.RListBox1.List.Insert(objects.NewStr('Lime'));
+  Data.RListBox1.List.Insert(objects.NewStr('Raisin'));
+  Data.RListBox1.Selection := 0;
+  Data.RMemo1.Length := 18;
+  setLength(Data.RMemo1.Buffer, Data.RMemo1.Length + 1);
+  Data.RMemo1.Buffer := ['Y','o','u',' ','c','a','n',' ','w','r','i','t','e',' ',
+                         'h','e','r','e',#0];
+  Data.RBarGauge1.MaxVal := 100;
+  Data.RBarGauge1.CurVal := 25;
+
+  AForm := TForm5.Init;
+  // *** Form5 from resource file "TVDesign01.TVR" ***
+  // AForm := PForm5(RezFile.Get('Form5'));
+  if Application.ExecuteDialog(AForm, @Data) <> cmCancel then
+  begin
+    { process the result of the dialogue here }
+    { Do not forget to free memory used by pointers. }
+    { Depending on the type of pointer, }
+    { it is recommended to use: }
+    { objects.DisposeStr(PString); }
+    {               OR             }
+    { memory.DisposeBuffer(Pointer); }
+  end;
+  Data.RListBox1.List.Done;
+  setLength(Data.RMemo1.Buffer, 0);
+end;
+
+procedure TTVDesign01.ExecWSStringMaker;
+var
+  Data : TRec_WSStringMaker;
+  AForm : PWSStringMaker;
+begin
+  FillChar(Data, SizeOf(TRec_WSStringMaker), 0);
+
+  Data.RInputLine1 := 'sName';
+  Data.RInputLine2 := '0';
+  Data.RListBox1.List := TStringCollection.Init(1, 0);
+  PStringCollection(Data.RListBox1.List).Sorted := False;
+  Data.RListBox1.List.Insert(objects.NewStr('StrList'));
+  Data.RListBox1.Selection := 0;
+  Data.RInputLine3 := '';
+  Data.RParamText1.CountHCId := NativeInt(0);
+
+  AForm := TWSStringMaker.Init;
+  // *** WSStringMaker from resource file "TVDesign01.TVR" ***
+  // AForm := PWSStringMaker(RezFile.Get('WSStringMaker'));
+  if Application.ExecuteDialog(AForm, @Data) <> cmCancel then
+  begin
+    { process the result of the dialogue here }
+    { Do not forget to free memory used by pointers. }
+    { Depending on the type of pointer, }
+    { it is recommended to use: }
+    { objects.DisposeStr(PString); }
+    {               OR             }
+    { memory.DisposeBuffer(Pointer); }
+  end;
+  Data.RListBox1.List.Done;
+end;
+
+
+var
+  App: TTVDesign01;
+
+
+begin
+  try
+    App := TTVDesign01.Init;
+    try
+      App.Run;
+    finally
+      App.Done;
+    end;
+  except
+    on E: Exception do
+      Writeln(E.ClassName, ': ', E.Message);
+  end;
+end.
+ --> End Code: 
+
+ ---> XML code for the DPROJ project: 
+ --> Begin Code: 
+
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{404DEF25-7B15-486D-B09B-6BD624EFE747}</ProjectGuid>
+        <ProjectVersion>18.1</ProjectVersion>
+        <FrameworkType>None</FrameworkType>
+        <MainSource>TVDesign01.dpr</MainSource>
+        <Base>True</Base>
+        <Config Condition="'$(Config)'==''">Debug</Config>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
+        <TargetedPlatforms>3</TargetedPlatforms>
+        <AppType>Console</AppType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
+        <Base_Win32>true</Base_Win32>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
+        <Base_Win64>true</Base_Win64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Cfg_1)'=='true') or '$(Cfg_1_Win32)'!=''">
+        <Cfg_1_Win32>true</Cfg_1_Win32>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Cfg_1)'=='true') or '$(Cfg_1_Win64)'!=''">
+        <Cfg_1_Win64>true</Cfg_1_Win64>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
+        <SanitizedProjectName>TVDesign01</SanitizedProjectName>
+        <DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>
+        <DCC_ExeOutput>.\$(Platform)\$(Config)</DCC_ExeOutput>
+        <DCC_E>false</DCC_E>
+        <DCC_N>false</DCC_N>
+        <DCC_S>false</DCC_S>
+        <DCC_F>false</DCC_F>
+        <DCC_K>false</DCC_K>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win32)'!=''">
+        <Manifest_File>(None)</Manifest_File>
+        <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
+        <DCC_UsePackage>DBXSqliteDriver;vclactnband;vclFireDAC;vcltouch;vcldb;vclib;vclx;VCLRESTComponents;vcl;TurboVisionCore;vclwinx;rtl;$(DCC_UsePackage)</DCC_UsePackage>
+        <DCC_ConsoleTarget>true</DCC_ConsoleTarget>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <VerInfo_Keys>CompanyName=;FileDescription=;FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProductName=;ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win64)'!=''">
+        <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
+        <Manifest_File>(None)</Manifest_File>
+        <VerInfo_Keys>CompanyName=;FileDescription=;FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProductName=;ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
+        <DCC_UsePackage>DBXSqliteDriver;vclactnband;vclFireDAC;vcltouch;vcldb;vclib;vclx;VCLRESTComponents;vcl;TurboVisionCore;vclwinx;rtl;$(DCC_UsePackage)</DCC_UsePackage>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <DCC_ConsoleTarget>true</DCC_ConsoleTarget>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1)'!=''">
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+        <DCC_DebugDCUs>true</DCC_DebugDCUs>
+        <DCC_Optimize>false</DCC_Optimize>
+        <DCC_GenerateStackFrames>true</DCC_GenerateStackFrames>
+        <DCC_DebugInfoInExe>true</DCC_DebugInfoInExe>
+        <DCC_RemoteDebug>true</DCC_RemoteDebug>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Win32)'!=''">
+        <DCC_RemoteDebug>false</DCC_RemoteDebug>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
+        <VerInfo_Locale>1033</VerInfo_Locale>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2)'!=''">
+        <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
+        <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+        <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
+        <DCC_DebugInformation>0</DCC_DebugInformation>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <RcCompile Include="TVDesign01.rc">
+            <Form>TVDesign01.res</Form>
+        </RcCompile>
+        <DCCReference Include="TVDesign01.Globals.pas"/>
+        <BuildConfiguration Include="Release">
+            <Key>Cfg_2</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Base">
+            <Key>Base</Key>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Debug">
+            <Key>Cfg_1</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType>Application</Borland.ProjectType>
+        <BorlandProject>
+            <Delphi.Personality>
+                <Source>
+                    <Source Name="MainSource">TVDesign01.dpr</Source>
+                </Source>
+            </Delphi.Personality>
+            <Platforms>
+                <Platform value="Win32">True</Platform>
+                <Platform value="Win64">True</Platform>
+            </Platforms>
+            <ModelSupport>False</ModelSupport>
+            <Deployment Version="3">
+                <DeployFile LocalName="Win64\Debug\TVDesign01.rsm" Configuration="Debug" Class="DebugSymbols">
+                    <Platform Name="Win64">
+                        <RemoteName>TVDesign01.rsm</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="Win64\Debug\TVDesign01.exe" Configuration="Debug" Class="ProjectOutput">
+                    <Platform Name="Win64">
+                        <RemoteName>TVDesign01.exe</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployClass Name="DependencyModule">
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                        <Extensions>.dll;.bpl</Extensions>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AdditionalDebugSymbols">
+                    <Platform Name="Win32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Required="true" Name="ProjectOutput">
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="DependencyFramework">
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="DebugSymbols">
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="File">
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Required="true" Name="DependencyPackage">
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                        <Extensions>.bpl</Extensions>
+                    </Platform>
+                </DeployClass>
+                <ProjectRoot Platform="Win64" Name="$(PROJECTNAME)"/>
+                <ProjectRoot Platform="Win32" Name="$(PROJECTNAME)"/>
+            </Deployment>
+        </BorlandProject>
+        <ProjectFileVersion>12</ProjectFileVersion>
+    </ProjectExtensions>
+    <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+    <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')"/>
+    <Import Project="$(MSBuildProjectName).deployproj" Condition="Exists('$(MSBuildProjectName).deployproj')"/>
+</Project>
+ --> End Code: 
+
+ ---> Pascal code for global declarations: 
+ --> Begin Code: 
+
+unit TVDesign01.Globals;
+
+{$LONGSTRINGS ON}
+{$WRITEABLECONST ON}
+{$POINTERMATH ON}
+
+interface
+
+uses Objects;
+
+type
+  TProtectedStream = class;
+
+  PProtectedStream = TProtectedStream;
+
+  TProtectedStream = class(TWinResourceStream)
+    procedure Error(Code, Info: Integer); override;
+  end;
+
+{ Global Command Constant (cm) and Context Help (hc) Declarations }
+const
+  cmForm1 = 1024; //From: Form1
+  cmForm2 = 1026; //From: Form2
+  cmForm3 = 1050; //From: WSCompiling
+  cmForm4 = 1051; //From: Form4
+  cmForm5 = 1052; //From: Form5
+  cmStrMaker = 1053; //From: WSStringMaker
+  cmShowClipboard = 1030; //From: MenuBar
+
+  hcForm1 = 1024; //From: Form1
+  hcDocx = 1026; //From: MenuBar
+  hcShowClipboard = 1030; //From: MenuBar
+
+  sMsg1 = $2711; //From: TVDesign01.Strings
+  sMsg2 = $2712; //From: TVDesign01.Strings
+
+{ Global variables for extracting embedded resources }
+var
+  RezFile    : PResourceFile = nil;
+  RezStream  : PStream = nil;
+  RezStrings : PStringList = nil;
+
+{ global procedure for loading resources from the history list }
+procedure LoadHistListResource;
+
+{ global procedure for loading the project color palette into the application }
+procedure LoadProjectPalette;
+
+{ global project procedure for loading a string list resource }
+procedure LoadStringListResource;
+
+implementation
+
+uses Memory, Drivers, HistList, App;
+
+procedure LoadHistListResource;
+var
+  HistoryRez : PHistoryResource;
+begin
+  HistoryRez := PHistoryResource(RezFile.Get(IdHistListResource));
+  HistoryRez.Done;
+end;
+
+procedure LoadProjectPalette;
+var
+  PL : PStringLine;
+  PS : PString;
+begin
+  PL := PStringLine(RezFile.Get('TVDesign01.Color'));
+  PS := @CAppColor;
+  Move(PL.Line[0], PS^[0], Length(PL.Line)+1);
+  PL.Done;
+end;
+
+procedure LoadStringListResource;
+begin
+  RegisterType(RStringList);
+  RezStrings := PStringList(RezFile.Get('TVDesign01.Strings'));
+end;
+
+{ TProtectedStream }
+
+procedure TProtectedStream.Error(Code, Info: Integer);
+begin
+  DoneHistory;
+  DoneSysError;
+  DoneEvents;
+  DoneVideo;
+  DoneMemory;
+
+  Writeln('Error in stream: Code = ', Code, ' Info = ', Info);
+  System.Write('Press ENTER TO FINISH...');
+  Readln;
+  Halt(1);
+end;
+
+end.
+ --> End Code: 
+
+ ---> Pascal code for "TVDesign01.Form1.pas":
+ --> Begin Code: 
+
+unit TVDesign01.Form1;
+
+{$LONGSTRINGS ON}
+{$WRITEABLECONST ON}
+{$POINTERMATH ON}
+
+interface
+
+uses Objects, Drivers, Memory, Views, App, Dialogs, MsgBox,
+     ColorTxt, Gauges, Editors, TextView, OutLine;
+
+type
+  TForm1 = class;
+
+  PForm1 = TForm1;
+
+  PRec_ParamText1 = ^TRec_ParamText1;
+  TRec_ParamText1 = packed record
+    P1 : NativeInt; // ansichar parameter type
+    P2 : NativeInt;
+    P3 : NativeInt; // objects.PString parameter type
+  end;
+
+  PRec_Form1 = ^TRec_Form1;
+  TRec_Form1 = packed record
+    RInputLine1 : String[25];
+    RParamText1 : TRec_ParamText1;
+    RInputLine2 : String[36];
+    RBarGauge1 : Gauges.TRecGauge;
+    RRadioButton1 : Longint;
+    RCheckBoxes1 : Longint;
+    RMultiCheckBox1 : Longint;
+    RMemo1 : TMemoData;
+    RListBox1 : TListBoxRec;
+  end;
+
+  TForm1 = class(TDialog)
+  public
+    InputLine1: PInputLine;
+    Label1: PLabel;
+    Button2: PButton;
+    StaticText1: PStaticText;
+    Label2: PLabel;
+    ColoredText1: PColoredText;
+    ParamText1: PParamText;
+    InputLine2: PInputLine;
+    Label3: PLabel;
+    History1: PHistory;
+    BarGauge1: PProgressBar;
+    Label4: PLabel;
+    RadioButton1: PRadioButtons;
+    Label5: PLabel;
+    CheckBoxes1: PCheckBoxes;
+    Label6: PLabel;
+    MultiCheckBox1: PMulticheckBoxes;
+    Label7: PLabel;
+    Memo1: PMemo;
+    ListBox1: PListBox;
+    Terminal1: PTerminal;
+    OutLine1: POutLine;
+    Memo1VS: PScrollBar;
+    Memo1HS: PScrollBar;
+    ListBox1VS: PScrollBar;
+    Terminal1VS: PScrollBar;
+    Terminal1HS: PScrollBar;
+    OutLine1VS: PScrollBar;
+    OutLine1HS: PScrollBar;
+    FTerminal1: Text;
+    constructor Init; reintroduce;
+    constructor Load(var S: TStream); override;
+    destructor Done; override;
+    function Valid(Command: Word): Boolean; override;
+    function GetPalette: PPalette; override;
+    procedure SetData(var Rec); override;
+    procedure GetData(var Rec); override;
+    procedure HandleEvent(var Event: TEvent); override;
+    procedure Store(var S : TStream); override;
+  end;
+
+implementation
+
+uses TVDesign01.Globals;
+
+const
+  RForm1: TStreamRec = (
+    ObjType: 10052;
+    VmtLink: 0;
+    Load: @TForm1.Load;
+    Store: @TForm1.Store;
+    Next: nil);
+
+{ Constant identifiers and initializers }
+  IdHistory1 = 8;
+  RecHistory1 = True;
+  BarGauge1MaxVal   : int64   = 1050;
+  BarGauge1ShowPerc : Boolean = True;
+  BarGauge1CanSlide : Boolean = True;
+
+  MultiCheckBox1Range : Byte   = 4;
+  MultiCheckBox1Flags : Word = cfTwoBits;
+  MultiCheckBox1StateGlyphs : String[4] = 'ABCD';
+
+  Memo1BufSize : Integer = 168;
+  ListBox1NumCols : Integer = 1;
+  Terminal1BufSize : DWord   = 4096;
+  OutLine1Foc : Integer = 0;
+
+
+{ TForm1 }
+constructor TForm1.Init;
+var
+  R : objects.TRect;
+  PRootOutLine1: PNodeResource;
+  ARoot : PNode;
+begin
+  R.Assign(10, 4, 96, 35);
+  inherited Init(R, 'Dialog - Form1');
+  Options := ofSelectable or ofTopSelect or ofBuffered or ofVersion20;
+  Flags := wfMove or wfClose;
+  GrowMode := gfNull;
+  DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Palette := dpBlueDialog;
+
+{ **** Instantiating components **** }
+
+  R.Assign(3, 3, 24, 4);
+  InputLine1 := TInputLine.Init(R, 25);
+  InputLine1.Options := ofSelectable or ofFirstClick or ofFramed or ofVersion20;
+  InputLine1.GrowMode := gfNull;
+  InputLine1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** InputLine1 from resource file "TVDesign01.TVR" ***
+  // InputLine1 := PInputLine(RezFile.Get('Form1.InputLine1'));
+  Insert(InputLine1);
+  InputLine1.ChangeDataInput('Edit Text');
+
+  R.Assign(5, 2, 17, 3);
+  Label1 := TLabel.Init(R, '~I~nput Text', nil);
+  Label1.Options := ofPreProcess or ofPostProcess;
+  Label1.GrowMode := gfNull;
+  Label1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label1 from resource file "TVDesign01.TVR" ***
+  // Label1 := PLabel(RezFile.Get('Form1.Label1'));
+  Insert(Label1);
+
+  R.Assign(1, 28, 13, 30);
+  Button2 := TButton.Init(R, '~S~ave', cmOK, bfNormal);
+  Button2.Options := ofSelectable or ofFirstClick or ofFramed or ofPreProcess or 
+             ofPostProcess;
+  Button2.GrowMode := gfNull;
+  Button2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button2.AmDefault := False;
+
+  // *** Button2 from resource file "TVDesign01.TVR" ***
+  // Button2 := PButton(RezFile.Get('Form1.Button2'));
+  Insert(Button2);
+
+  R.Assign(3, 6, 24, 10);
+  StaticText1 := TStaticText.Init(R, 'Line_0'#13#03'Line_1'#13#05'Line_2');
+  StaticText1.Options := ofFramed;
+  StaticText1.GrowMode := gfNull;
+  StaticText1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** StaticText1 from resource file "TVDesign01.TVR" ***
+  // StaticText1 := PStaticText(RezFile.Get('Form1.StaticText1'));
+  Insert(StaticText1);
+
+  R.Assign(4, 5, 15, 6);
+  Label2 := TLabel.Init(R, 'I~n~fo Text', nil);
+  Label2.Options := ofPreProcess or ofPostProcess;
+  Label2.GrowMode := gfNull;
+  Label2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label2 from resource file "TVDesign01.TVR" ***
+  // Label2 := PLabel(RezFile.Get('Form1.Label2'));
+  Insert(Label2);
+
+  R.Assign(25, 1, 59, 10);
+  ColoredText1 := TColoredText.Init(R, '  { Standard messages }'#13#05'cmReceive'+
+  'dFocus     = 50;'#13#05'cmReleasedFocus     = 51;'#13#05'cmCommandSetChanged '+
+  '= 52;'#13#13'  { TScrollBar messages }'#13#05'cmScrollBarChanged  = 53;'#13#05+
+  'cmScrollBarClicked  = 54;'#13#13'  { TWindow select messages }'#13'  cmSelect'+
+  'WindowN', $0A);
+  ColoredText1.Options := ofFramed;
+  ColoredText1.GrowMode := gfNull;
+  ColoredText1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ColoredText1 from resource file "TVDesign01.TVR" ***
+  // ColoredText1 := PColoredText(RezFile.Get('Form1.ColoredText1'));
+  Insert(ColoredText1);
+
+  R.Assign(3, 11, 60, 17);
+  ParamText1 := TParamText.Init(R, 'You can enclose text within "%c" to highligh'+
+  't it.'#13'*It'#39's very good.'#13'In the year <%d>, Turbo Vision was resurre'+
+  'cted. '#13'*'#13'We have added a great tool: "%s".', 3);
+  ParamText1.Options := ofFramed;
+  ParamText1.GrowMode := gfNull;
+  ParamText1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ParamText1 from resource file "TVDesign01.TVR" ***
+  // ParamText1 := PParamText(RezFile.Get('Form1.ParamText1'));
+  Insert(ParamText1);
+
+  R.Assign(61, 3, 81, 4);
+  InputLine2 := TInputLine.Init(R, 36);
+  InputLine2.Options := ofSelectable or ofFirstClick or ofFramed or ofVersion20;
+  InputLine2.GrowMode := gfNull;
+  InputLine2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** InputLine2 from resource file "TVDesign01.TVR" ***
+  // InputLine2 := PInputLine(RezFile.Get('Form1.InputLine2'));
+  Insert(InputLine2);
+  InputLine2.ChangeDataInput('Combo 2');
+
+  R.Assign(62, 2, 72, 3);
+  Label3 := TLabel.Init(R, '~C~omboBox', nil);
+  Label3.Options := ofPreProcess or ofPostProcess;
+  Label3.GrowMode := gfNull;
+  Label3.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label3 from resource file "TVDesign01.TVR" ***
+  // Label3 := PLabel(RezFile.Get('Form1.Label3'));
+  Insert(Label3);
+
+  R.Assign(82, 3, 85, 4);
+  History1 := THistory.Init(R, nil, IdHistory1);
+  History1.Options := ofFramed or ofPostProcess;
+  History1.GrowMode := gfNull;
+  History1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  History1.AddRecToHistory := RecHistory1;
+
+  // *** History1 from resource file "TVDesign01.TVR" ***
+  // History1 := PHistory(RezFile.Get('Form1.History1'));
+  History1.RecordHistory('Combo 1');
+  History1.RecordHistory('Combo 2');
+  History1.RecordHistory('Combo 3');
+  History1.RecordHistory('InputLine2');
+  Insert(History1);
+
+  R.Assign(61, 6, 85, 8);
+  BarGauge1 := TProgressBar.Init(R, BarGauge1MaxVal, BarGauge1ShowPerc, BarGauge1CanSlide);
+  BarGauge1.Options := ofFramed;
+  BarGauge1.GrowMode := gfNull;
+  BarGauge1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** BarGauge1 from resource file "TVDesign01.TVR" ***
+  // BarGauge1 := PProgressBar(RezFile.Get('Form1.BarGauge1'));
+  Insert(BarGauge1);
+
+  R.Assign(62, 5, 82, 6);
+  Label4 := TLabel.Init(R, '~P~rogress/Slide Bar', nil);
+  Label4.Options := ofPreProcess or ofPostProcess;
+  Label4.GrowMode := gfNull;
+  Label4.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label4 from resource file "TVDesign01.TVR" ***
+  // Label4 := PLabel(RezFile.Get('Form1.Label4'));
+  Insert(Label4);
+
+  R.Assign(61, 10, 85, 13);
+  RadioButton1 := TRadioButtons.Init(R, NewSItem('Radio~1~',
+                                        NewSItem('Radio~2~',
+                                        NewSItem('Radio~3~',
+                                        NewSItem('Radio~4~',
+                                        nil)))));
+  RadioButton1.Options := ofSelectable or ofFirstClick or ofFramed or 
+             ofPreProcess or ofPostProcess or ofVersion20;
+  RadioButton1.GrowMode := gfNull;
+  RadioButton1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** RadioButton1 from resource file "TVDesign01.TVR" ***
+  // RadioButton1 := PRadioButtons(RezFile.Get('Form1.RadioButton1'));
+  Insert(RadioButton1);
+
+  R.Assign(62, 9, 76, 10);
+  Label5 := TLabel.Init(R, '~R~adioButtons', nil);
+  Label5.Options := ofPreProcess or ofPostProcess;
+  Label5.GrowMode := gfNull;
+  Label5.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label5 from resource file "TVDesign01.TVR" ***
+  // Label5 := PLabel(RezFile.Get('Form1.Label5'));
+  Insert(Label5);
+
+  R.Assign(61, 14, 85, 17);
+  CheckBoxes1 := TCheckBoxes.Init(R, NewSItem('CBox1',
+                                     NewSItem('CBox2',
+                                     NewSItem('CBox3',
+                                     NewSItem('CBox4',
+                                     nil)))));
+  CheckBoxes1.Options := ofSelectable or ofFirstClick or ofFramed or 
+             ofPreProcess or ofPostProcess or ofVersion20;
+  CheckBoxes1.GrowMode := gfNull;
+  CheckBoxes1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** CheckBoxes1 from resource file "TVDesign01.TVR" ***
+  // CheckBoxes1 := PCheckBoxes(RezFile.Get('Form1.CheckBoxes1'));
+  Insert(CheckBoxes1);
+
+  R.Assign(62, 13, 74, 14);
+  Label6 := TLabel.Init(R, 'Check~B~oxes', nil);
+  Label6.Options := ofPreProcess or ofPostProcess;
+  Label6.GrowMode := gfNull;
+  Label6.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label6 from resource file "TVDesign01.TVR" ***
+  // Label6 := PLabel(RezFile.Get('Form1.Label6'));
+  Insert(Label6);
+
+  R.Assign(61, 18, 85, 22);
+  MultiCheckBox1 := TMultiCheckBoxes.Init(R, NewSItem('MCheckB1',
+                                             NewSItem('MCheckB2',
+                                             NewSItem('MCheckB3',
+                                             NewSItem('MCheckB4',
+                                             nil)))), 
+                                             MultiCheckBox1Range, 
+                                             MultiCheckBox1Flags, 
+                                             MultiCheckBox1StateGlyphs);
+  MultiCheckBox1.Options := ofSelectable or ofFirstClick or ofFramed or 
+             ofPreProcess or ofPostProcess or ofVersion20;
+  MultiCheckBox1.GrowMode := gfNull;
+  MultiCheckBox1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** MultiCheckBox1 from resource file "TVDesign01.TVR" ***
+  // MultiCheckBox1 := PMultiCheckBoxes(RezFile.Get('Form1.MultiCheckBox1'));
+  Insert(MultiCheckBox1);
+
+  R.Assign(62, 17, 80, 18);
+  Label7 := TLabel.Init(R, 'MultiC~h~eckBoxes', nil);
+  Label7.Options := ofPreProcess or ofPostProcess;
+  Label7.GrowMode := gfNull;
+  Label7.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label7 from resource file "TVDesign01.TVR" ***
+  // Label7 := PLabel(RezFile.Get('Form1.Label7'));
+  Insert(Label7);
+
+
+  R.Assign(39, 18, 40, 30);
+  Memo1VS := TScrollBar.Init(R);
+  // *** Memo1VS from resource file "TVDesign01.TVR" ***
+  // Memo1VS := PScrollBar(RezFile.Get('Form1.Memo1VS'));
+  Insert(Memo1VS);
+
+  R.Assign(19, 30, 39, 31);
+  Memo1HS := TScrollBar.Init(R);
+  // *** Memo1HS from resource file "TVDesign01.TVR" ***
+  // Memo1HS := PScrollBar(RezFile.Get('Form1.Memo1HS'));
+  Insert(Memo1HS);
+
+  R.Assign(19, 18, 39, 30);
+  Memo1 := TMemo.Init(R, Memo1HS, Memo1VS, nil, Memo1BufSize);
+  Memo1.Options := ofSelectable or ofFramed;
+  Memo1.GrowMode := gfGrowHiX or gfGrowHiY;
+  Memo1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Memo1 from resource file "TVDesign01.TVR" ***
+  // Memo1 := PMemo(RezFile.Get('Form1.Memo1'));
+  // Memo1.VScrollBar := Memo1VS;
+  // Memo1.HScrollBar := Memo1HS;
+  Insert(Memo1);
+
+
+  R.Assign(50, 18, 51, 30);
+  ListBox1VS := TScrollBar.Init(R);
+  // *** ListBox1VS from resource file "TVDesign01.TVR" ***
+  // ListBox1VS := PScrollBar(RezFile.Get('Form1.ListBox1VS'));
+  Insert(ListBox1VS);
+
+  R.Assign(40, 18, 50, 30);
+  ListBox1 := TListBox.Init(R, ListBox1NumCols, ListBox1VS);
+  ListBox1.Options := ofSelectable or ofFirstClick or ofFramed;
+  ListBox1.GrowMode := gfNull;
+  ListBox1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ListBox1 from resource file "TVDesign01.TVR" ***
+  // ListBox1 := PListBox(RezFile.Get('Form1.ListBox1'));
+  // ListBox1.VScrollBar := ListBox1VS;
+  Insert(ListBox1);
+
+
+  R.Assign(85, 23, 86, 30);
+  Terminal1VS := TScrollBar.Init(R);
+  // *** Terminal1VS from resource file "TVDesign01.TVR" ***
+  // Terminal1VS := PScrollBar(RezFile.Get('Form1.Terminal1VS'));
+  Insert(Terminal1VS);
+
+  R.Assign(51, 30, 85, 31);
+  Terminal1HS := TScrollBar.Init(R);
+  // *** Terminal1HS from resource file "TVDesign01.TVR" ***
+  // Terminal1HS := PScrollBar(RezFile.Get('Form1.Terminal1HS'));
+  Insert(Terminal1HS);
+
+  R.Assign(51, 23, 85, 30);
+  Terminal1 := TTerminal.Init(R, Terminal1HS, Terminal1VS, Terminal1BufSize);
+  Terminal1.Options := ofSelectable or ofFramed;
+  Terminal1.GrowMode := gfGrowHiX or gfGrowHiY;
+  Terminal1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Terminal1 from resource file "TVDesign01.TVR" ***
+  // Terminal1 := PTerminal(RezFile.Get('Form1.Terminal1'));
+  // Terminal1.VScrollBar := Terminal1VS;
+  // Terminal1.HScrollBar := Terminal1HS;
+
+{ Terminal buffer initialization }
+
+  Terminal1.InitBuffer(#$54#$65#$72#$6D#$69#$6E#$61#$6C#$31#$20#$5B#$42#$75#$66#$53 +
+                       #$69#$7A#$65#$3A#$20#$34#$30#$39#$36#$20#$62#$79#$74#$65#$73 +
+                       #$5D#$0A#$4F#$75#$74#$70#$75#$74#$20#$64#$65#$76#$69#$63#$65 +
+                       #$20#$72#$65#$61#$64#$79#$2E#$2E#$2E#$0A#$00);
+
+  AssignDevice(FTerminal1, Terminal1);
+  Rewrite(FTerminal1);
+  Insert(Terminal1);
+
+
+  R.Assign(18, 18, 19, 27);
+  OutLine1VS := TScrollBar.Init(R);
+  // *** OutLine1VS from resource file "TVDesign01.TVR" ***
+  // OutLine1VS := PScrollBar(RezFile.Get('Form1.OutLine1VS'));
+  Insert(OutLine1VS);
+
+  R.Assign(3, 27, 18, 28);
+  OutLine1HS := TScrollBar.Init(R);
+  // *** OutLine1HS from resource file "TVDesign01.TVR" ***
+  // OutLine1HS := PScrollBar(RezFile.Get('Form1.OutLine1HS'));
+  Insert(OutLine1HS);
+
+  PRootOutLine1 := PNodeResource(RezFile.Get('Form1.OutLine1.Nodes'));
+  if PRootOutLine1 <> nil then
+  begin
+    ARoot := PRootOutLine1.Root;
+    PRootOutLine1.Done;
+  end
+  else
+    ARoot := nil;
+
+  R.Assign(3, 18, 18, 27);
+  OutLine1 := TOutLine.Init(R, OutLine1HS, OutLine1VS, ARoot);
+  OutLine1.Options := ofSelectable or ofFramed;
+  OutLine1.GrowMode := gfGrowHiX or gfGrowHiY;
+  OutLine1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** OutLine1 from resource file "TVDesign01.TVR" ***
+  // OutLine1 := POutLine(RezFile.Get('Form1.OutLine1'));
+  // OutLine1.VScrollBar := OutLine1VS;
+  // OutLine1.HScrollBar := OutLine1HS;
+
+  Insert(OutLine1);
+
+  OutLine1.Foc := OutLine1Foc;
+  OutLine1.Update;
+
+  Label1.link := InputLine1;
+  Label2.link := StaticText1;
+  Label3.link := InputLine2;
+  History1.link := InputLine2;
+  Label4.link := BarGauge1;
+  Label5.link := RadioButton1;
+  Label6.link := CheckBoxes1;
+  Label7.link := MultiCheckBox1;
+  SelectNext(False);
+end;
+
+constructor TForm1.Load(var S: TStream);
+var
+  view : PView;
+begin
+  inherited Load(S);
+
+  if Last <> nil then
+  begin
+    View := Last.Next;
+    OutLine1 := POutLine(view);
+    View := View.Next;
+    OutLine1VS := PScrollBar(view);
+    View := View.Next;
+    OutLine1HS := PScrollBar(view);
+    View := View.Next;
+    Terminal1 := PTerminal(view);
+    View := View.Next;
+    Terminal1VS := PScrollBar(view);
+    View := View.Next;
+    Terminal1HS := PScrollBar(view);
+    View := View.Next;
+    ListBox1 := PListBox(view);
+    View := View.Next;
+    ListBox1VS := PScrollBar(view);
+    View := View.Next;
+    Memo1 := PMemo(view);
+    View := View.Next;
+    Memo1VS := PScrollBar(view);
+    View := View.Next;
+    Memo1HS := PScrollBar(view);
+    View := View.Next;
+    Label7 := PLabel(view);
+    View := View.Next;
+    MultiCheckBox1 := PMultiCheckBoxes(view);
+    View := View.Next;
+    Label6 := PLabel(view);
+    View := View.Next;
+    CheckBoxes1 := PCheckBoxes(view);
+    View := View.Next;
+    Label5 := PLabel(view);
+    View := View.Next;
+    RadioButton1 := PRadioButtons(view);
+    View := View.Next;
+    Label4 := PLabel(view);
+    View := View.Next;
+    BarGauge1 := PProgressBar(view);
+    View := View.Next;
+    History1 := PHistory(view);
+    View := View.Next;
+    Label3 := PLabel(view);
+    View := View.Next;
+    InputLine2 := PInputLine(view);
+    View := View.Next;
+    ParamText1 := PParamText(view);
+    View := View.Next;
+    ColoredText1 := PColoredText(view);
+    View := View.Next;
+    Label2 := PLabel(view);
+    View := View.Next;
+    StaticText1 := PStaticText(view);
+    View := View.Next;
+    Button2 := PButton(view);
+    View := View.Next;
+    Label1 := PLabel(view);
+    View := View.Next;
+    InputLine1 := PInputLine(view);
+  end;
+  AssignDevice(FTerminal1, Terminal1);
+  Rewrite(FTerminal1);
+
+  { Code to read the stream }
+end;
+
+destructor TForm1.Done;
+begin
+  {$I-} CloseFile(FTerminal1); {$I+}
+  inherited Done;
+end;
+
+function TForm1.Valid(Command: Word): Boolean;
+begin
+  Result := True;
+  if (Command = cmValid) then Exit;
+end;
+
+function TForm1.GetPalette: PPalette;
+begin
+  Result := inherited GetPalette;
+end;
+
+procedure TForm1.SetData(var Rec);
+var
+  Data  : TRec_Form1 absolute Rec;
+begin
+  inherited SetData(Data);
+end;
+
+procedure TForm1.GetData(var Rec);
+var
+  Data  : TRec_Form1 absolute Rec;
+begin
+  inherited GetData(Data);
+end;
+
+procedure TForm1.HandleEvent(var Event: TEvent);
+begin
+  inherited HandleEvent(Event);
+  case Event.What of
+    evMouseDown:
+      begin
+
+      end;
+    evKeyDown:
+      begin
+
+      end;
+    evCommand:
+      begin
+
+      end;
+    evBroadCast:
+      begin
+        case Event.Command of
+          cmReceivedFocus:
+            begin
+              if Event.InfoPtr = InputLine1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = InputLine2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = RadioButton1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = CheckBoxes1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = MultiCheckBox1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Memo1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Terminal1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleasedFocus:
+            begin
+              if Event.InfoPtr = InputLine1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = InputLine2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = RadioButton1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = CheckBoxes1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = MultiCheckBox1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Memo1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Terminal1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmListItemSelected:
+            begin
+              if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmListItemChange:
+            begin
+              if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmRecordHistory:
+            begin
+              if Event.InfoPtr = History1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmGrabDefault:
+            begin
+              if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleaseDefault:
+            begin
+              if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmClick:
+            begin
+              if Event.InfoPtr = RadioButton1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = CheckBoxes1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = MultiCheckBox1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmGaugeChanged:
+            begin
+              if Event.InfoPtr = BarGauge1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmOutLineNodeChange:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmOutLineNodeSelected:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmOutLineNodeExpanded:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmSelectedHistory:
+            begin
+              if Event.InfoPtr = History1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+  end;
+end;
+
+procedure TForm1.Store(var S : TStream);
+begin
+  inherited Store(S);
+  { Code for writing the stream }
+end;
+
+procedure RegisterForm1;
+begin
+  RForm1.VmtLink := NativeInt(TForm1);
+  RegisterType(RForm1);
+end;
+
+initialization
+  RegisterForm1;
+
+end.
+ --> End Code: 
+
+ ---> Pascal code for "TVDesign01.Form2.pas":
+ --> Begin Code: 
+
+unit TVDesign01.Form2;
+
+{$LONGSTRINGS ON}
+{$WRITEABLECONST ON}
+{$POINTERMATH ON}
+
+interface
+
+uses Objects, Drivers, Memory, Views, App, Dialogs, MsgBox,
+     TextView, Editors;
+
+type
+  TForm2 = class;
+
+  PForm2 = TForm2;
+
+  PRec_Form2 = ^TRec_Form2;
+  TRec_Form2 = packed record
+    RMemo1 : TMemoData;
+  end;
+
+  TForm2 = class(TWindow)
+  public
+    Terminal1: PTerminal;
+    Memo1: PMemo;
+    Terminal1VS: PScrollBar;
+    Memo1VS: PScrollBar;
+    Memo1HS: PScrollBar;
+    FTerminal1: Text;
+    DataForm2: TRec_Form2;
+    constructor Init; reintroduce;
+    constructor Load(var S: TStream); override;
+    destructor Done; override;
+    function Valid(Command: Word): Boolean; override;
+    function GetPalette: PPalette; override;
+    procedure SetData(var Rec); override;
+    procedure GetData(var Rec); override;
+    procedure SizeLimits(var Min, Max: TPoint); override;
+    procedure HandleEvent(var Event: TEvent); override;
+    procedure Store(var S : TStream); override;
+  end;
+
+implementation
+
+uses TVDesign01.Globals;
+
+const
+  RForm2: TStreamRec = (
+    ObjType: 10053;
+    VmtLink: 0;
+    Load: @TForm2.Load;
+    Store: @TForm2.Store;
+    Next: nil);
+
+{ Constant identifiers and initializers }
+  Terminal1BufSize : DWord   = 16384;
+  Memo1BufSize : Integer = 256;
+
+
+{ TForm2 }
+constructor TForm2.Init;
+var
+  R : objects.TRect;
+begin
+  R.Assign(1, 8, 67, 33);
+  inherited Init(R, 'Title of Form2', wnNoNumber);
+  Options := ofSelectable or ofTopSelect or ofBuffered or ofVersion20;
+  Flags := wfMove or wfGrow or wfClose or wfZoom;
+  GrowMode := gfGrowLoX or gfGrowLoY or gfGrowHiX or gfGrowHiY or gfGrowRel;
+  DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Palette := wpBlueWindow;
+
+{ **** Instantiating components **** }
+
+
+  R.Assign(65, 1, 66, 20);
+  Terminal1VS := TScrollBar.Init(R);
+  // *** Terminal1VS from resource file "TVDesign01.TVR" ***
+  // Terminal1VS := PScrollBar(RezFile.Get('Form2.Terminal1VS'));
+  Terminal1VS.GrowMode := gfGrowLoX or gfGrowHiX or gfGrowHiY;
+  Insert(Terminal1VS);
+
+  R.Assign(1, 1, 65, 20);
+  Terminal1 := TTerminal.Init(R, nil, Terminal1VS, Terminal1BufSize);
+  Terminal1.Options := ofSelectable or ofFramed;
+  Terminal1.GrowMode := gfGrowHiX or gfGrowHiY;
+  Terminal1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Terminal1 from resource file "TVDesign01.TVR" ***
+  // Terminal1 := PTerminal(RezFile.Get('Form2.Terminal1'));
+  // Terminal1.VScrollBar := Terminal1VS;
+
+{ Terminal buffer initialization }
+
+  Terminal1.InitBuffer(#$54#$65#$72#$6D#$69#$6E#$61#$6C#$31#$20#$5B#$42#$75#$66#$53 +
+                       #$69#$7A#$65#$3A#$20#$34#$30#$39#$36#$20#$62#$79#$74#$65#$73 +
+                       #$5D#$0A#$4F#$75#$74#$70#$75#$74#$20#$64#$65#$76#$69#$63#$65 +
+                       #$20#$72#$65#$61#$64#$79#$2E#$2E#$2E#$0A#$00);
+
+  AssignDevice(FTerminal1, Terminal1);
+  Rewrite(FTerminal1);
+  Insert(Terminal1);
+
+
+  R.Assign(65, 21, 66, 24);
+  Memo1VS := TScrollBar.Init(R);
+  // *** Memo1VS from resource file "TVDesign01.TVR" ***
+  // Memo1VS := PScrollBar(RezFile.Get('Form2.Memo1VS'));
+  Memo1VS.GrowMode := gfGrowLoX or gfGrowLoY or gfGrowHiX or gfGrowHiY;
+  Insert(Memo1VS);
+
+  R.Assign(1, 24, 65, 25);
+  Memo1HS := TScrollBar.Init(R);
+  // *** Memo1HS from resource file "TVDesign01.TVR" ***
+  // Memo1HS := PScrollBar(RezFile.Get('Form2.Memo1HS'));
+  Memo1HS.GrowMode := gfGrowLoY or gfGrowHiX or gfGrowHiY;
+  Insert(Memo1HS);
+
+  R.Assign(1, 21, 65, 24);
+  Memo1 := TMemo.Init(R, Memo1HS, Memo1VS, nil, Memo1BufSize);
+  Memo1.Options := ofSelectable or ofFramed;
+  Memo1.GrowMode := gfGrowLoY or gfGrowHiX or gfGrowHiY;
+  Memo1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Memo1 from resource file "TVDesign01.TVR" ***
+  // Memo1 := PMemo(RezFile.Get('Form2.Memo1'));
+  // Memo1.VScrollBar := Memo1VS;
+  // Memo1.HScrollBar := Memo1HS;
+  Insert(Memo1);
+
+  SelectNext(False);
+end;
+
+constructor TForm2.Load(var S: TStream);
+var
+  view : PView;
+begin
+  inherited Load(S);
+
+  if Last <> nil then
+  begin
+    View := Last.Next;
+    Memo1 := PMemo(view);
+    View := View.Next;
+    Memo1VS := PScrollBar(view);
+    View := View.Next;
+    Memo1HS := PScrollBar(view);
+    View := View.Next;
+    Terminal1 := PTerminal(view);
+    View := View.Next;
+    Terminal1VS := PScrollBar(view);
+  end;
+  AssignDevice(FTerminal1, Terminal1);
+  Rewrite(FTerminal1);
+
+  { Code to read the stream }
+end;
+
+destructor TForm2.Done;
+begin
+  {$I-} CloseFile(FTerminal1); {$I+}
+  inherited Done;
+end;
+
+function TForm2.Valid(Command: Word): Boolean;
+begin
+  Result := True;
+  if (Command = cmValid) then Exit;
+end;
+
+function TForm2.GetPalette: PPalette;
+begin
+  Result := inherited GetPalette;
+end;
+
+procedure TForm2.SetData(var Rec);
+var
+  Data  : TRec_Form2 absolute Rec;
+begin
+  DataForm2 := Data;
+  inherited SetData(DataForm2);
+end;
+
+procedure TForm2.GetData(var Rec);
+var
+  Data  : TRec_Form2 absolute Rec;
+begin
+  inherited GetData(DataForm2);
+  Data := DataForm2;
+end;
+
+procedure TForm2.SizeLimits(var Min, Max: TPoint);
+begin
+  inherited SizeLimits(Min, Max);
+end;
+
+procedure TForm2.HandleEvent(var Event: TEvent);
+begin
+  inherited HandleEvent(Event);
+  case Event.What of
+    evMouseDown:
+      begin
+
+      end;
+    evKeyDown:
+      begin
+
+      end;
+    evCommand:
+      begin
+
+      end;
+    evBroadCast:
+      begin
+        case Event.Command of
+          cmReceivedFocus:
+            begin
+              if Event.InfoPtr = Terminal1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Memo1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleasedFocus:
+            begin
+              if Event.InfoPtr = Terminal1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Memo1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+        end;
+      end;
+  end;
+end;
+
+procedure TForm2.Store(var S : TStream);
+begin
+  inherited Store(S);
+  { Code for writing the stream }
+end;
+
+procedure RegisterForm2;
+begin
+  RForm2.VmtLink := NativeInt(TForm2);
+  RegisterType(RForm2);
+end;
+
+initialization
+  RegisterForm2;
+
+end.
+ --> End Code: 
+
+ ---> Pascal code for "TVDesign01.WSCompiling.pas":
+ --> Begin Code: 
+
+unit TVDesign01.WSCompiling;
+
+{$LONGSTRINGS ON}
+{$WRITEABLECONST ON}
+{$POINTERMATH ON}
+
+interface
+
+uses Objects, Drivers, Memory, Views, App, Dialogs, MsgBox,
+     Gauges;
+
+type
+  TWSCompiling = class;
+
+  PWSCompiling = TWSCompiling;
+
+  PRec_ParamText1 = ^TRec_ParamText1;
+  TRec_ParamText1 = packed record
+    ProjName : NativeInt; // objects.PString parameter type
+    DesktopMenu : NativeInt; // objects.PString parameter type
+    ItemsMenu : NativeInt;
+    stLine : NativeInt; // objects.PString parameter type
+    ItemsStLine : NativeInt;
+    AForms : NativeInt; // objects.PString parameter type
+    CountForm : NativeInt;
+    Controls : NativeInt; // objects.PString parameter type
+    CountCntl : NativeInt;
+  end;
+
+  PRec_ParamText2 = ^TRec_ParamText2;
+  TRec_ParamText2 = packed record
+    Process : NativeInt; // objects.PString parameter type
+    WNG : NativeInt;
+  end;
+
+  PRec_WSCompiling = ^TRec_WSCompiling;
+  TRec_WSCompiling = packed record
+    RParamText1 : TRec_ParamText1;
+    RBarGauge1 : Gauges.TRecGauge;
+    RParamText2 : TRec_ParamText2;
+  end;
+
+  TWSCompiling = class(TWindow)
+  public
+    ParamText1: PParamText;
+    Button1: PButton;
+    Button2: PButton;
+    BarGauge1: PProgressBar;
+    Label1: PLabel;
+    ParamText2: PParamText;
+    DataWSCompiling: TRec_WSCompiling;
+    constructor Init; reintroduce;
+    constructor Load(var S: TStream); override;
+    destructor Done; override;
+    function Valid(Command: Word): Boolean; override;
+    function GetPalette: PPalette; override;
+    procedure SetData(var Rec); override;
+    procedure GetData(var Rec); override;
+    procedure SizeLimits(var Min, Max: TPoint); override;
+    procedure HandleEvent(var Event: TEvent); override;
+    procedure Store(var S : TStream); override;
+  end;
+
+implementation
+
+uses TVDesign01.Globals;
+
+const
+  RWSCompiling: TStreamRec = (
+    ObjType: 10054;
+    VmtLink: 0;
+    Load: @TWSCompiling.Load;
+    Store: @TWSCompiling.Store;
+    Next: nil);
+
+{ Constant identifiers and initializers }
+  BarGauge1MaxVal   : int64   = 1;
+  BarGauge1ShowPerc : Boolean = True;
+  BarGauge1CanSlide : Boolean = False;
+
+
+{ Command Constants }
+  cmShowLog = 1100;
+  cmTerminate = 1101;
+
+
+{ TWSCompiling }
+constructor TWSCompiling.Init;
+var
+  R : objects.TRect;
+begin
+  R.Assign(11, 4, 71, 20);
+  inherited Init(R, 'TV WorkShop Compiler', wnNoNumber);
+  Options := ofSelectable or ofTopSelect or ofBuffered or ofCenterX or 
+             ofCenterY or ofCentered or ofVersion20;
+  Flags := wfMove or wfClose;
+  GrowMode := gfGrowLoX or gfGrowLoY or gfGrowHiX or gfGrowHiY or gfGrowRel;
+  DragMode := dmLimitLoY;
+  Palette := wpCyanWindow;
+
+{ **** Instantiating components **** }
+
+  R.Assign(1, 1, 59, 10);
+  ParamText1 := TParamText.Init(R, #03'Compiling Project: "%s"'#13'->'#13#03'Des'+
+  'ktop Menu: "%s" - Items: %d'#13'->'#13#03'Status Line: "%s" - Items: %d'#13'-'+
+  '>'#13#03'Forms: "%s" - Count: %d'#13'->'#13#03'Controls: "%s" - Count: %d', 9);
+  ParamText1.Options := ofNull;
+  ParamText1.GrowMode := gfGrowLoX or gfGrowLoY or gfGrowHiX or gfGrowHiY or gfGrowRel;
+  ParamText1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ParamText1 from resource file "TVDesign01.TVR" ***
+  // ParamText1 := PParamText(RezFile.Get('WSCompiling.ParamText1'));
+  Insert(ParamText1);
+
+  R.Assign(1, 13, 16, 15);
+  Button1 := TButton.Init(R, 'Show LOG', cmShowLog, bfDefault);
+  Button1.Options := ofSelectable or ofFirstClick or ofFramed or ofPreProcess or 
+             ofPostProcess;
+  Button1.GrowMode := gfNull;
+  Button1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button1.AmDefault := True;
+
+  // *** Button1 from resource file "TVDesign01.TVR" ***
+  // Button1 := PButton(RezFile.Get('WSCompiling.Button1'));
+  Insert(Button1);
+
+  R.Assign(45, 13, 59, 15);
+  Button2 := TButton.Init(R, 'Terminate', cmTerminate, bfNormal);
+  Button2.Options := ofSelectable or ofFirstClick or ofFramed or ofPreProcess or 
+             ofPostProcess;
+  Button2.GrowMode := gfNull;
+  Button2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button2.AmDefault := False;
+
+  // *** Button2 from resource file "TVDesign01.TVR" ***
+  // Button2 := PButton(RezFile.Get('WSCompiling.Button2'));
+  Insert(Button2);
+
+  R.Assign(17, 13, 44, 15);
+  BarGauge1 := TProgressBar.Init(R, BarGauge1MaxVal, BarGauge1ShowPerc, BarGauge1CanSlide);
+  BarGauge1.Options := ofFramed;
+  BarGauge1.GrowMode := gfNull;
+  BarGauge1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** BarGauge1 from resource file "TVDesign01.TVR" ***
+  // BarGauge1 := PProgressBar(RezFile.Get('WSCompiling.BarGauge1'));
+  Insert(BarGauge1);
+
+  R.Assign(1, 10, 59, 12);
+  ParamText2 := TParamText.Init(R, '->'#13#05'Compiling: "%s"  <WNG: %d>', 2);
+  ParamText2.Options := ofNull;
+  ParamText2.GrowMode := gfNull;
+  ParamText2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ParamText2 from resource file "TVDesign01.TVR" ***
+  // ParamText2 := PParamText(RezFile.Get('WSCompiling.ParamText2'));
+  Insert(ParamText2);
+
+  SelectNext(False);
+end;
+
+constructor TWSCompiling.Load(var S: TStream);
+var
+  view : PView;
+begin
+  inherited Load(S);
+
+  if Last <> nil then
+  begin
+    View := Last.Next;
+    ParamText2 := PParamText(view);
+    View := View.Next;
+    BarGauge1 := PProgressBar(view);
+    View := View.Next;
+    Button2 := PButton(view);
+    View := View.Next;
+    Button1 := PButton(view);
+    View := View.Next;
+    ParamText1 := PParamText(view);
+  end;
+
+  { Code to read the stream }
+end;
+
+destructor TWSCompiling.Done;
+begin
+  inherited Done;
+end;
+
+function TWSCompiling.Valid(Command: Word): Boolean;
+begin
+  Result := True;
+  if (Command = cmValid) then Exit;
+end;
+
+function TWSCompiling.GetPalette: PPalette;
+const
+  P: array [dpBlueDialog .. dpGrayDialog] of Pointer = (@CBlueDialog,
+                                          @CCyanDialog, @CGrayDialog);
+begin
+  Result := P[Palette];
+end;
+
+procedure TWSCompiling.SetData(var Rec);
+var
+  Data  : TRec_WSCompiling absolute Rec;
+begin
+  DataWSCompiling := Data;
+  inherited SetData(DataWSCompiling);
+end;
+
+procedure TWSCompiling.GetData(var Rec);
+var
+  Data  : TRec_WSCompiling absolute Rec;
+begin
+  inherited GetData(DataWSCompiling);
+  Data := DataWSCompiling;
+end;
+
+procedure TWSCompiling.SizeLimits(var Min, Max: TPoint);
+begin
+  inherited SizeLimits(Min, Max);
+end;
+
+procedure TWSCompiling.HandleEvent(var Event: TEvent);
+begin
+  inherited HandleEvent(Event);
+  case Event.What of
+    evMouseDown:
+      begin
+
+      end;
+    evKeyDown:
+      begin
+
+      end;
+    evCommand:
+      begin
+        case Event.Command of
+          cmShowLog:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+          cmTerminate:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+    evBroadCast:
+      begin
+        case Event.Command of
+          cmGrabDefault:
+            begin
+              if Event.InfoPtr = Button1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleaseDefault:
+            begin
+              if Event.InfoPtr = Button1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmGaugeChanged:
+            begin
+              if Event.InfoPtr = BarGauge1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+  end;
+end;
+
+procedure TWSCompiling.Store(var S : TStream);
+begin
+  inherited Store(S);
+  { Code for writing the stream }
+end;
+
+procedure RegisterWSCompiling;
+begin
+  RWSCompiling.VmtLink := NativeInt(TWSCompiling);
+  RegisterType(RWSCompiling);
+end;
+
+initialization
+  RegisterWSCompiling;
+
+end.
+ --> End Code: 
+
+ ---> Pascal code for "TVDesign01.Form4.pas":
+ --> Begin Code: 
+
+unit TVDesign01.Form4;
+
+{$LONGSTRINGS ON}
+{$WRITEABLECONST ON}
+{$POINTERMATH ON}
+
+interface
+
+uses Objects, Drivers, Memory, Views, App, Dialogs, MsgBox,
+     ColorSel, OutLine, ColorTxt;
+
+type
+  TForm4 = class;
+
+  PForm4 = TForm4;
+
+
+  TForm4 = class(TDialog)
+  public
+    ColorSel1: PColorSelector;
+    Label1: PLabel;
+    ColorSel2: PColorSelector;
+    Label2: PLabel;
+    Label3: PLabel;
+    StaticText1: PStaticText;
+    Button1: PButton;
+    Button2: PButton;
+    Button3: PButton;
+    OutLine1: POutLine;
+    ColoredText1: PColoredText;
+    Button4: PButton;
+    Button5: PButton;
+    OutLine1VS: PScrollBar;
+    constructor Init; reintroduce;
+    constructor Load(var S: TStream); override;
+    destructor Done; override;
+    function Valid(Command: Word): Boolean; override;
+    function GetPalette: PPalette; override;
+    procedure SetData(var Rec); override;
+    procedure GetData(var Rec); override;
+    procedure HandleEvent(var Event: TEvent); override;
+    procedure Store(var S : TStream); override;
+  end;
+
+implementation
+
+uses TVDesign01.Globals;
+
+const
+  RForm4: TStreamRec = (
+    ObjType: 10055;
+    VmtLink: 0;
+    Load: @TForm4.Load;
+    Store: @TForm4.Store;
+    Next: nil);
+
+{ Constant identifiers and initializers }
+  ColorSel1SelType : TColorSel = csForeground;
+  ColorSel2SelType : TColorSel = csBackground;
+  OutLine1Foc : Integer = 0;
+
+{ Command Constants }
+  cmSavePal = 4000;
+  cmSavePalFile = 4002;
+  cmResetPalette = 4001;
+  cmLoadPalFile = 4003;
+
+
+{ TForm4 }
+constructor TForm4.Init;
+var
+  R : objects.TRect;
+  PRootOutLine1: PNodeResource;
+  ARoot : PNode;
+begin
+  R.Assign(4, 4, 113, 31);
+  inherited Init(R, 'TV Color Palette Design');
+  Options := ofSelectable or ofTopSelect or ofBuffered or ofCenterX or 
+             ofCenterY or ofCentered or ofVersion20;
+  Flags := wfMove or wfClose;
+  GrowMode := gfNull;
+  DragMode := dmLimitLoY;
+  Palette := dpBlueDialog;
+
+{ **** Instantiating components **** }
+
+  R.Assign(57, 22, 69, 26);
+  ColorSel1 := TColorSelector.Init(R, ColorSel1SelType);
+  ColorSel1.Options := ofSelectable or ofFirstClick or ofFramed;
+  ColorSel1.GrowMode := gfNull;
+  ColorSel1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  ColorSel1.Color := 10;
+
+  // *** ColorSel1 from resource file "TVDesign01.TVR" ***
+  // ColorSel1 := PColorSelector(RezFile.Get('Form4.ColorSel1'));
+  Insert(ColorSel1);
+
+  R.Assign(58, 21, 68, 22);
+  Label1 := TLabel.Init(R, '~F~oreGrnd', nil);
+  Label1.Options := ofPreProcess or ofPostProcess;
+  Label1.GrowMode := gfNull;
+  Label1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label1 from resource file "TVDesign01.TVR" ***
+  // Label1 := PLabel(RezFile.Get('Form4.Label1'));
+  Insert(Label1);
+
+  R.Assign(76, 22, 88, 26);
+  ColorSel2 := TColorSelector.Init(R, ColorSel2SelType);
+  ColorSel2.Options := ofSelectable or ofFirstClick or ofFramed;
+  ColorSel2.GrowMode := gfNull;
+  ColorSel2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  ColorSel2.Color := 0;
+
+  // *** ColorSel2 from resource file "TVDesign01.TVR" ***
+  // ColorSel2 := PColorSelector(RezFile.Get('Form4.ColorSel2'));
+  Insert(ColorSel2);
+
+  R.Assign(77, 21, 87, 22);
+  Label2 := TLabel.Init(R, '~B~ackgrnd', nil);
+  Label2.Options := ofPreProcess or ofPostProcess;
+  Label2.GrowMode := gfNull;
+  Label2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label2 from resource file "TVDesign01.TVR" ***
+  // Label2 := PLabel(RezFile.Get('Form4.Label2'));
+  Insert(Label2);
+
+  R.Assign(10, 1, 22, 2);
+  Label3 := TLabel.Init(R, '~I~tems View', nil);
+  Label3.Options := ofPreProcess or ofPostProcess;
+  Label3.GrowMode := gfNull;
+  Label3.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label3 from resource file "TVDesign01.TVR" ***
+  // Label3 := PLabel(RezFile.Get('Form4.Label3'));
+  Insert(Label3);
+
+  R.Assign(44, 2, 108, 21);
+  StaticText1 := TStaticText.Init(R, 'StaticText1');
+  StaticText1.Options := ofFramed;
+  StaticText1.GrowMode := gfNull;
+  StaticText1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** StaticText1 from resource file "TVDesign01.TVR" ***
+  // StaticText1 := PStaticText(RezFile.Get('Form4.StaticText1'));
+  Insert(StaticText1);
+
+  R.Assign(2, 22, 15, 24);
+  Button1 := TButton.Init(R, '~S~ave', cmSavePal, bfDefault);
+  Button1.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button1.GrowMode := gfNull;
+  Button1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button1.AmDefault := True;
+
+  // *** Button1 from resource file "TVDesign01.TVR" ***
+  // Button1 := PButton(RezFile.Get('Form4.Button1'));
+  Insert(Button1);
+
+  R.Assign(10, 24, 27, 26);
+  Button2 := TButton.Init(R, 'Save PAL File', cmSavePalFile, bfNormal);
+  Button2.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button2.GrowMode := gfNull;
+  Button2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button2.AmDefault := False;
+
+  // *** Button2 from resource file "TVDesign01.TVR" ***
+  // Button2 := PButton(RezFile.Get('Form4.Button2'));
+  Insert(Button2);
+
+  R.Assign(93, 22, 104, 26);
+  Button3 := TButton.Init(R, '~E~xit', cmCancel, bfNormal);
+  Button3.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button3.GrowMode := gfNull;
+  Button3.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button3.AmDefault := False;
+
+  // *** Button3 from resource file "TVDesign01.TVR" ***
+  // Button3 := PButton(RezFile.Get('Form4.Button3'));
+  Insert(Button3);
+
+
+  R.Assign(43, 2, 44, 21);
+  OutLine1VS := TScrollBar.Init(R);
+  // *** OutLine1VS from resource file "TVDesign01.TVR" ***
+  // OutLine1VS := PScrollBar(RezFile.Get('Form4.OutLine1VS'));
+  Insert(OutLine1VS);
+
+  PRootOutLine1 := PNodeResource(RezFile.Get('Form4.OutLine1.Nodes'));
+  if PRootOutLine1 <> nil then
+  begin
+    ARoot := PRootOutLine1.Root;
+    PRootOutLine1.Done;
+  end
+  else
+    ARoot := nil;
+
+  R.Assign(1, 2, 43, 21);
+  OutLine1 := TOutLine.Init(R, nil, OutLine1VS, ARoot);
+  OutLine1.Options := ofSelectable or ofFramed;
+  OutLine1.GrowMode := gfGrowHiX or gfGrowHiY;
+  OutLine1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** OutLine1 from resource file "TVDesign01.TVR" ***
+  // OutLine1 := POutLine(RezFile.Get('Form4.OutLine1'));
+  // OutLine1.VScrollBar := OutLine1VS;
+
+  Insert(OutLine1);
+
+  OutLine1.Foc := OutLine1Foc;
+  OutLine1.Update;
+
+  R.Assign(71, 22, 74, 25);
+  ColoredText1 := TColoredText.Init(R, 'COL'#13'COL'#13'COL', $0A);
+  ColoredText1.Options := ofNull;
+  ColoredText1.GrowMode := gfNull;
+  ColoredText1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ColoredText1 from resource file "TVDesign01.TVR" ***
+  // ColoredText1 := PColoredText(RezFile.Get('Form4.ColoredText1'));
+  Insert(ColoredText1);
+
+  R.Assign(20, 22, 37, 24);
+  Button4 := TButton.Init(R, '~R~eset Palette', cmResetPalette, bfNormal);
+  Button4.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button4.GrowMode := gfNull;
+  Button4.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button4.AmDefault := False;
+
+  // *** Button4 from resource file "TVDesign01.TVR" ***
+  // Button4 := PButton(RezFile.Get('Form4.Button4'));
+  Insert(Button4);
+
+  R.Assign(33, 24, 53, 26);
+  Button5 := TButton.Init(R, '~L~oad PAL File', cmLoadPalFile, bfNormal);
+  Button5.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button5.GrowMode := gfNull;
+  Button5.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button5.AmDefault := False;
+
+  // *** Button5 from resource file "TVDesign01.TVR" ***
+  // Button5 := PButton(RezFile.Get('Form4.Button5'));
+  Insert(Button5);
+
+  Label1.link := ColorSel1;
+  Label2.link := ColorSel2;
+  Label3.link := OutLine1;
+  SelectNext(False);
+end;
+
+constructor TForm4.Load(var S: TStream);
+var
+  view : PView;
+begin
+  inherited Load(S);
+
+  if Last <> nil then
+  begin
+    View := Last.Next;
+    Button5 := PButton(view);
+    View := View.Next;
+    Button4 := PButton(view);
+    View := View.Next;
+    ColoredText1 := PColoredText(view);
+    View := View.Next;
+    OutLine1 := POutLine(view);
+    View := View.Next;
+    OutLine1VS := PScrollBar(view);
+    View := View.Next;
+    Button3 := PButton(view);
+    View := View.Next;
+    Button2 := PButton(view);
+    View := View.Next;
+    Button1 := PButton(view);
+    View := View.Next;
+    StaticText1 := PStaticText(view);
+    View := View.Next;
+    Label3 := PLabel(view);
+    View := View.Next;
+    Label2 := PLabel(view);
+    View := View.Next;
+    ColorSel2 := PColorSelector(view);
+    View := View.Next;
+    Label1 := PLabel(view);
+    View := View.Next;
+    ColorSel1 := PColorSelector(view);
+  end;
+
+  { Code to read the stream }
+end;
+
+destructor TForm4.Done;
+begin
+  inherited Done;
+end;
+
+function TForm4.Valid(Command: Word): Boolean;
+begin
+  Result := True;
+  if (Command = cmValid) then Exit;
+end;
+
+function TForm4.GetPalette: PPalette;
+begin
+  Result := inherited GetPalette;
+end;
+
+procedure TForm4.SetData(var Rec);
+begin
+  inherited SetData(Rec);
+end;
+
+procedure TForm4.GetData(var Rec);
+begin
+  inherited GetData(Rec);
+end;
+
+procedure TForm4.HandleEvent(var Event: TEvent);
+begin
+  inherited HandleEvent(Event);
+  case Event.What of
+    evMouseDown:
+      begin
+
+      end;
+    evKeyDown:
+      begin
+
+      end;
+    evCommand:
+      begin
+        case Event.Command of
+          cmSavePal:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+          cmSavePalFile:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+          cmResetPalette:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+          cmLoadPalFile:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+    evBroadCast:
+      begin
+        case Event.Command of
+          cmReceivedFocus:
+            begin
+              if Event.InfoPtr = ColorSel1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ColorSel2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleasedFocus:
+            begin
+              if Event.InfoPtr = ColorSel1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ColorSel2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmGrabDefault:
+            begin
+              if Event.InfoPtr = Button1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button3 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button4 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button5 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleaseDefault:
+            begin
+              if Event.InfoPtr = Button1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button3 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button4 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button5 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmOutLineNodeChange:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmOutLineNodeSelected:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmOutLineNodeExpanded:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmColorChanged:
+            begin
+              if Event.InfoPtr = ColorSel1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ColorSel2 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+  end;
+end;
+
+procedure TForm4.Store(var S : TStream);
+begin
+  inherited Store(S);
+  { Code for writing the stream }
+end;
+
+procedure RegisterForm4;
+begin
+  RForm4.VmtLink := NativeInt(TForm4);
+  RegisterType(RForm4);
+end;
+
+initialization
+  RegisterForm4;
+
+end.
+ --> End Code: 
+
+ ---> Pascal code for "TVDesign01.Form5.pas":
+ --> Begin Code: 
+
+unit TVDesign01.Form5;
+
+{$LONGSTRINGS ON}
+{$WRITEABLECONST ON}
+{$POINTERMATH ON}
+
+interface
+
+uses Objects, Drivers, Memory, Views, App, Dialogs, MsgBox,
+     Editors, OutLine, Gauges;
+
+type
+  TForm5 = class;
+
+  PForm5 = TForm5;
+
+  PRec_Form5 = ^TRec_Form5;
+  TRec_Form5 = packed record
+    RRadioButton1 : Longint;
+    RCheckBoxes1 : Longint;
+    RInputLine1 : String[11];
+    RListBox1 : TListBoxRec;
+    RMemo1 : TMemoData;
+    RBarGauge1 : Gauges.TRecGauge;
+  end;
+
+  TForm5 = class(TDialog)
+  public
+    RadioButton1: PRadioButtons;
+    CheckBoxes1: PCheckBoxes;
+    Label1: PLabel;
+    Label2: PLabel;
+    StaticText1: PStaticText;
+    Button1: PButton;
+    Button2: PButton;
+    Button3: PButton;
+    InputLine1: PInputLine;
+    History1: PHistory;
+    Label3: PLabel;
+    ListBox1: PListBox;
+    Label4: PLabel;
+    Memo1: PMemo;
+    Label5: PLabel;
+    OutLine1: POutLine;
+    BarGauge1: PProgressBar;
+    Label6: PLabel;
+    OutLine1VS: PScrollBar;
+    OutLine1HS: PScrollBar;
+    constructor Init; reintroduce;
+    constructor Load(var S: TStream); override;
+    destructor Done; override;
+    function Valid(Command: Word): Boolean; override;
+    function GetPalette: PPalette; override;
+    procedure SetData(var Rec); override;
+    procedure GetData(var Rec); override;
+    procedure HandleEvent(var Event: TEvent); override;
+    procedure Store(var S : TStream); override;
+  end;
+
+implementation
+
+uses TVDesign01.Globals;
+
+const
+  RForm5: TStreamRec = (
+    ObjType: 10056;
+    VmtLink: 0;
+    Load: @TForm5.Load;
+    Store: @TForm5.Store;
+    Next: nil);
+
+{ Constant identifiers and initializers }
+  IdHistory1 = 1024;
+  RecHistory1 = True;
+  ListBox1NumCols : Integer = 2;
+  Memo1BufSize : Integer = 256;
+  OutLine1Foc : Integer = 0;
+  BarGauge1MaxVal   : int64   = 100;
+  BarGauge1ShowPerc : Boolean = True;
+  BarGauge1CanSlide : Boolean = True;
+
+
+
+{ TForm5 }
+constructor TForm5.Init;
+var
+  R : objects.TRect;
+  PRootOutLine1: PNodeResource;
+  ARoot : PNode;
+begin
+  R.Assign(33, 9, 90, 25);
+  inherited Init(R, 'Dialog Palette Design');
+  Options := ofSelectable or ofTopSelect or ofBuffered or ofCenterX or 
+             ofCenterY or ofCentered or ofVersion20;
+  Flags := wfMove or wfClose;
+  GrowMode := gfNull;
+  DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Palette := dpGrayDialog;
+
+{ **** Instantiating components **** }
+
+  R.Assign(2, 5, 19, 8);
+  RadioButton1 := TRadioButtons.Init(R, NewSItem('Radio ~1~',
+                                        NewSItem('Radio ~2~',
+                                        NewSItem('Radio ~3~',
+                                        nil))));
+  RadioButton1.Options := ofSelectable or ofFirstClick or ofFramed or 
+             ofPreProcess or ofPostProcess or ofVersion20;
+  RadioButton1.GrowMode := gfNull;
+  RadioButton1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** RadioButton1 from resource file "TVDesign01.TVR" ***
+  // RadioButton1 := PRadioButtons(RezFile.Get('Form5.RadioButton1'));
+  Insert(RadioButton1);
+
+  R.Assign(2, 10, 19, 13);
+  CheckBoxes1 := TCheckBoxes.Init(R, NewSItem('Check ~X~',
+                                     NewSItem('Check ~Y~',
+                                     NewSItem('Check ~Z~',
+                                     nil))));
+  CheckBoxes1.Options := ofSelectable or ofFirstClick or ofFramed or 
+             ofPreProcess or ofPostProcess or ofVersion20;
+  CheckBoxes1.GrowMode := gfNull;
+  CheckBoxes1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** CheckBoxes1 from resource file "TVDesign01.TVR" ***
+  // CheckBoxes1 := PCheckBoxes(RezFile.Get('Form5.CheckBoxes1'));
+  Insert(CheckBoxes1);
+
+  R.Assign(3, 4, 18, 5);
+  Label1 := TLabel.Init(R, '~R~adio Buttons', nil);
+  Label1.Options := ofPreProcess or ofPostProcess;
+  Label1.GrowMode := gfNull;
+  Label1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label1 from resource file "TVDesign01.TVR" ***
+  // Label1 := PLabel(RezFile.Get('Form5.Label1'));
+  Insert(Label1);
+
+  R.Assign(2, 9, 16, 10);
+  Label2 := TLabel.Init(R, '~C~heck Boxes', nil);
+  Label2.Options := ofPreProcess or ofPostProcess;
+  Label2.GrowMode := gfNull;
+  Label2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label2 from resource file "TVDesign01.TVR" ***
+  // Label2 := PLabel(RezFile.Get('Form5.Label2'));
+  Insert(Label2);
+
+  R.Assign(2, 14, 19, 15);
+  StaticText1 := TStaticText.Init(R, #03'StaticText');
+  StaticText1.Options := ofFramed;
+  StaticText1.GrowMode := gfNull;
+  StaticText1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** StaticText1 from resource file "TVDesign01.TVR" ***
+  // StaticText1 := PStaticText(RezFile.Get('Form5.StaticText1'));
+  Insert(StaticText1);
+
+  R.Assign(20, 13, 31, 15);
+  Button1 := TButton.Init(R, '~D~efault', cmValid, bfDefault);
+  Button1.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button1.GrowMode := gfNull;
+  Button1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button1.AmDefault := True;
+
+  // *** Button1 from resource file "TVDesign01.TVR" ***
+  // Button1 := PButton(RezFile.Get('Form5.Button1'));
+  Insert(Button1);
+
+  R.Assign(31, 13, 43, 15);
+  Button2 := TButton.Init(R, '~N~ormal', cmValid, bfNormal);
+  Button2.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button2.GrowMode := gfNull;
+  Button2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button2.AmDefault := False;
+
+  // *** Button2 from resource file "TVDesign01.TVR" ***
+  // Button2 := PButton(RezFile.Get('Form5.Button2'));
+  Insert(Button2);
+
+  R.Assign(43, 13, 55, 15);
+  Button3 := TButton.Init(R, 'Disabled', cmValid, bfGrabFocus);
+  Button3.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button3.GrowMode := gfNull;
+  Button3.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button3.AmDefault := False;
+
+  // *** Button3 from resource file "TVDesign01.TVR" ***
+  // Button3 := PButton(RezFile.Get('Form5.Button3'));
+  Insert(Button3);
+
+  R.Assign(2, 2, 15, 3);
+  InputLine1 := TInputLine.Init(R, 11);
+  InputLine1.Options := ofSelectable or ofFirstClick or ofFramed or ofVersion20;
+  InputLine1.GrowMode := gfNull;
+  InputLine1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** InputLine1 from resource file "TVDesign01.TVR" ***
+  // InputLine1 := PInputLine(RezFile.Get('Form5.InputLine1'));
+  Insert(InputLine1);
+  InputLine1.ChangeDataInput('Hello World');
+
+  R.Assign(16, 2, 19, 3);
+  History1 := THistory.Init(R, nil, IdHistory1);
+  History1.Options := ofFramed or ofPostProcess;
+  History1.GrowMode := gfNull;
+  History1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  History1.AddRecToHistory := RecHistory1;
+
+  // *** History1 from resource file "TVDesign01.TVR" ***
+  // History1 := PHistory(RezFile.Get('Form5.History1'));
+  Insert(History1);
+
+  R.Assign(3, 1, 15, 2);
+  Label3 := TLabel.Init(R, '~I~nput Line', nil);
+  Label3.Options := ofPreProcess or ofPostProcess;
+  Label3.GrowMode := gfNull;
+  Label3.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label3 from resource file "TVDesign01.TVR" ***
+  // Label3 := PLabel(RezFile.Get('Form5.Label3'));
+  Insert(Label3);
+
+
+  R.Assign(21, 2, 40, 7);
+  ListBox1 := TListBox.Init(R, ListBox1NumCols, nil);
+  ListBox1.Options := ofSelectable or ofFirstClick or ofFramed;
+  ListBox1.GrowMode := gfNull;
+  ListBox1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ListBox1 from resource file "TVDesign01.TVR" ***
+  // ListBox1 := PListBox(RezFile.Get('Form5.ListBox1'));
+  Insert(ListBox1);
+
+  R.Assign(22, 1, 32, 2);
+  Label4 := TLabel.Init(R, '~L~ist Box', nil);
+  Label4.Options := ofPreProcess or ofPostProcess;
+  Label4.GrowMode := gfNull;
+  Label4.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label4 from resource file "TVDesign01.TVR" ***
+  // Label4 := PLabel(RezFile.Get('Form5.Label4'));
+  Insert(Label4);
+
+
+  R.Assign(21, 8, 40, 12);
+  Memo1 := TMemo.Init(R, nil, nil, nil, Memo1BufSize);
+  Memo1.Options := ofSelectable or ofFramed;
+  Memo1.GrowMode := gfGrowHiX or gfGrowHiY;
+  Memo1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Memo1 from resource file "TVDesign01.TVR" ***
+  // Memo1 := PMemo(RezFile.Get('Form5.Memo1'));
+  Insert(Memo1);
+
+  R.Assign(22, 7, 30, 8);
+  Label5 := TLabel.Init(R, '~M~emo', nil);
+  Label5.Options := ofPreProcess or ofPostProcess;
+  Label5.GrowMode := gfNull;
+  Label5.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label5 from resource file "TVDesign01.TVR" ***
+  // Label5 := PLabel(RezFile.Get('Form5.Label5'));
+  Insert(Label5);
+
+
+  R.Assign(55, 2, 56, 9);
+  OutLine1VS := TScrollBar.Init(R);
+  // *** OutLine1VS from resource file "TVDesign01.TVR" ***
+  // OutLine1VS := PScrollBar(RezFile.Get('Form5.OutLine1VS'));
+  Insert(OutLine1VS);
+
+  R.Assign(42, 9, 55, 10);
+  OutLine1HS := TScrollBar.Init(R);
+  // *** OutLine1HS from resource file "TVDesign01.TVR" ***
+  // OutLine1HS := PScrollBar(RezFile.Get('Form5.OutLine1HS'));
+  Insert(OutLine1HS);
+
+  PRootOutLine1 := PNodeResource(RezFile.Get('Form5.OutLine1.Nodes'));
+  if PRootOutLine1 <> nil then
+  begin
+    ARoot := PRootOutLine1.Root;
+    PRootOutLine1.Done;
+  end
+  else
+    ARoot := nil;
+
+  R.Assign(42, 2, 55, 9);
+  OutLine1 := TOutLine.Init(R, OutLine1HS, OutLine1VS, ARoot);
+  OutLine1.Options := ofSelectable or ofFramed;
+  OutLine1.GrowMode := gfGrowHiX or gfGrowHiY;
+  OutLine1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** OutLine1 from resource file "TVDesign01.TVR" ***
+  // OutLine1 := POutLine(RezFile.Get('Form5.OutLine1'));
+  // OutLine1.VScrollBar := OutLine1VS;
+  // OutLine1.HScrollBar := OutLine1HS;
+
+  Insert(OutLine1);
+
+  OutLine1.Foc := OutLine1Foc;
+  OutLine1.Update;
+
+  R.Assign(42, 10, 55, 12);
+  BarGauge1 := TProgressBar.Init(R, BarGauge1MaxVal, BarGauge1ShowPerc, BarGauge1CanSlide);
+  BarGauge1.Options := ofNull;
+  BarGauge1.GrowMode := gfNull;
+  BarGauge1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** BarGauge1 from resource file "TVDesign01.TVR" ***
+  // BarGauge1 := PProgressBar(RezFile.Get('Form5.BarGauge1'));
+  Insert(BarGauge1);
+
+  R.Assign(43, 1, 53, 2);
+  Label6 := TLabel.Init(R, '~O~ut Line', nil);
+  Label6.Options := ofPreProcess or ofPostProcess;
+  Label6.GrowMode := gfNull;
+  Label6.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label6 from resource file "TVDesign01.TVR" ***
+  // Label6 := PLabel(RezFile.Get('Form5.Label6'));
+  Insert(Label6);
+
+  Label1.link := RadioButton1;
+  Label2.link := CheckBoxes1;
+  History1.link := InputLine1;
+  Label3.link := InputLine1;
+  Label4.link := ListBox1;
+  Label5.link := Memo1;
+  Label6.link := OutLine1;
+  SelectNext(False);
+end;
+
+constructor TForm5.Load(var S: TStream);
+var
+  view : PView;
+begin
+  inherited Load(S);
+
+  if Last <> nil then
+  begin
+    View := Last.Next;
+    Label6 := PLabel(view);
+    View := View.Next;
+    BarGauge1 := PProgressBar(view);
+    View := View.Next;
+    OutLine1 := POutLine(view);
+    View := View.Next;
+    OutLine1VS := PScrollBar(view);
+    View := View.Next;
+    OutLine1HS := PScrollBar(view);
+    View := View.Next;
+    Label5 := PLabel(view);
+    View := View.Next;
+    Memo1 := PMemo(view);
+    View := View.Next;
+    Label4 := PLabel(view);
+    View := View.Next;
+    ListBox1 := PListBox(view);
+    View := View.Next;
+    Label3 := PLabel(view);
+    View := View.Next;
+    History1 := PHistory(view);
+    View := View.Next;
+    InputLine1 := PInputLine(view);
+    View := View.Next;
+    Button3 := PButton(view);
+    View := View.Next;
+    Button2 := PButton(view);
+    View := View.Next;
+    Button1 := PButton(view);
+    View := View.Next;
+    StaticText1 := PStaticText(view);
+    View := View.Next;
+    Label2 := PLabel(view);
+    View := View.Next;
+    Label1 := PLabel(view);
+    View := View.Next;
+    CheckBoxes1 := PCheckBoxes(view);
+    View := View.Next;
+    RadioButton1 := PRadioButtons(view);
+  end;
+
+  { Code to read the stream }
+end;
+
+destructor TForm5.Done;
+begin
+  inherited Done;
+end;
+
+function TForm5.Valid(Command: Word): Boolean;
+begin
+  Result := True;
+  if (Command = cmValid) then Exit;
+end;
+
+function TForm5.GetPalette: PPalette;
+begin
+  Result := inherited GetPalette;
+end;
+
+procedure TForm5.SetData(var Rec);
+var
+  Data  : TRec_Form5 absolute Rec;
+begin
+  inherited SetData(Data);
+end;
+
+procedure TForm5.GetData(var Rec);
+var
+  Data  : TRec_Form5 absolute Rec;
+begin
+  inherited GetData(Data);
+end;
+
+procedure TForm5.HandleEvent(var Event: TEvent);
+begin
+  inherited HandleEvent(Event);
+  case Event.What of
+    evMouseDown:
+      begin
+
+      end;
+    evKeyDown:
+      begin
+
+      end;
+    evCommand:
+      begin
+
+      end;
+    evBroadCast:
+      begin
+        case Event.Command of
+          cmReceivedFocus:
+            begin
+              if Event.InfoPtr = RadioButton1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = CheckBoxes1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = InputLine1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Memo1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleasedFocus:
+            begin
+              if Event.InfoPtr = RadioButton1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = CheckBoxes1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = InputLine1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Memo1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmListItemSelected:
+            begin
+              if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmListItemChange:
+            begin
+              if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmRecordHistory:
+            begin
+              if Event.InfoPtr = History1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmGrabDefault:
+            begin
+              if Event.InfoPtr = Button1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button3 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleaseDefault:
+            begin
+              if Event.InfoPtr = Button1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button3 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmClick:
+            begin
+              if Event.InfoPtr = RadioButton1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = CheckBoxes1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmGaugeChanged:
+            begin
+              if Event.InfoPtr = BarGauge1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmOutLineNodeChange:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmOutLineNodeSelected:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmOutLineNodeExpanded:
+            begin
+              if Event.InfoPtr = OutLine1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmSelectedHistory:
+            begin
+              if Event.InfoPtr = History1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+  end;
+end;
+
+procedure TForm5.Store(var S : TStream);
+begin
+  inherited Store(S);
+  { Code for writing the stream }
+end;
+
+procedure RegisterForm5;
+begin
+  RForm5.VmtLink := NativeInt(TForm5);
+  RegisterType(RForm5);
+end;
+
+initialization
+  RegisterForm5;
+
+end.
+ --> End Code: 
+
+ ---> Pascal code for "TVDesign01.WSStringMaker.pas":
+ --> Begin Code: 
+
+unit TVDesign01.WSStringMaker;
+
+{$LONGSTRINGS ON}
+{$WRITEABLECONST ON}
+{$POINTERMATH ON}
+
+interface
+
+uses Objects, Drivers, Memory, Views, App, Dialogs, MsgBox;
+     
+
+type
+  TWSStringMaker = class;
+
+  PWSStringMaker = TWSStringMaker;
+
+  PRec_ParamText1 = ^TRec_ParamText1;
+  TRec_ParamText1 = packed record
+    CountHCId : NativeInt;
+  end;
+
+  PRec_WSStringMaker = ^TRec_WSStringMaker;
+  TRec_WSStringMaker = packed record
+    RInputLine1 : String[16];
+    RInputLine2 : String[5];
+    RListBox1 : TListBoxRec;
+    RInputLine3 : String[254];
+    RParamText1 : TRec_ParamText1;
+  end;
+
+  TWSStringMaker = class(TDialog)
+  public
+    InputLine1: PInputLine;
+    Label1: PLabel;
+    InputLine2: PInputLine;
+    Label2: PLabel;
+    ListBox1: PListBox;
+    Label3: PLabel;
+    InputLine3: PInputLine;
+    Button1: PButton;
+    Button2: PButton;
+    Button3: PButton;
+    Button4: PButton;
+    Button5: PButton;
+    Label4: PLabel;
+    History1: PHistory;
+    ParamText1: PParamText;
+    ListBox1VS: PScrollBar;
+    constructor Init; reintroduce;
+    constructor Load(var S: TStream); override;
+    destructor Done; override;
+    function Valid(Command: Word): Boolean; override;
+    function GetPalette: PPalette; override;
+    procedure SetData(var Rec); override;
+    procedure GetData(var Rec); override;
+    procedure HandleEvent(var Event: TEvent); override;
+    procedure Store(var S : TStream); override;
+  end;
+
+implementation
+
+uses TVDesign01.Globals;
+
+const
+  RWSStringMaker: TStreamRec = (
+    ObjType: 10057;
+    VmtLink: 0;
+    Load: @TWSStringMaker.Load;
+    Store: @TWSStringMaker.Store;
+    Next: nil);
+
+{ Constant identifiers and initializers }
+  ListBox1NumCols : Integer = 1;
+  IdHistory1 = 25;
+  RecHistory1 = False;
+
+{ Command Constants }
+  cmAddString = 1000;
+  cmEditStr = 1001;
+  cmDelStr = 1002;
+
+
+{ TWSStringMaker }
+constructor TWSStringMaker.Init;
+var
+  R : objects.TRect;
+begin
+  R.Assign(39, 11, 116, 35);
+  inherited Init(R, 'TV String Maker');
+  Options := ofSelectable or ofTopSelect or ofBuffered or ofCenterX or 
+             ofCenterY or ofCentered or ofVersion20;
+  Flags := wfMove or wfClose;
+  GrowMode := gfNull;
+  DragMode := dmLimitLoY;
+  Palette := dpGrayDialog;
+
+{ **** Instantiating components **** }
+
+  R.Assign(2, 3, 32, 4);
+  InputLine1 := TInputLine.Init(R, 16);
+  InputLine1.Options := ofSelectable or ofFirstClick or ofFramed or ofVersion20;
+  InputLine1.GrowMode := gfNull;
+  InputLine1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** InputLine1 from resource file "TVDesign01.TVR" ***
+  // InputLine1 := PInputLine(RezFile.Get('WSStringMaker.InputLine1'));
+  Insert(InputLine1);
+  InputLine1.ChangeDataInput('sName');
+
+  R.Assign(3, 2, 16, 3);
+  Label1 := TLabel.Init(R, 'Key ~N~ame', nil);
+  Label1.Options := ofPreProcess or ofPostProcess;
+  Label1.GrowMode := gfNull;
+  Label1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label1 from resource file "TVDesign01.TVR" ***
+  // Label1 := PLabel(RezFile.Get('WSStringMaker.Label1'));
+  Insert(Label1);
+
+  R.Assign(37, 3, 51, 4);
+  InputLine2 := TInputLine.Init(R, 5);
+  InputLine2.Options := ofSelectable or ofFirstClick or ofFramed or ofVersion20;
+  InputLine2.GrowMode := gfNull;
+  InputLine2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** InputLine2 from resource file "TVDesign01.TVR" ***
+  // InputLine2 := PInputLine(RezFile.Get('WSStringMaker.InputLine2'));
+  Insert(InputLine2);
+  InputLine2.ChangeDataInput('0');
+
+  R.Assign(38, 2, 49, 3);
+  Label2 := TLabel.Init(R, 'Key ~V~alue', nil);
+  Label2.Options := ofPreProcess or ofPostProcess;
+  Label2.GrowMode := gfNull;
+  Label2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label2 from resource file "TVDesign01.TVR" ***
+  // Label2 := PLabel(RezFile.Get('WSStringMaker.Label2'));
+  Insert(Label2);
+
+
+  R.Assign(74, 10, 75, 20);
+  ListBox1VS := TScrollBar.Init(R);
+  // *** ListBox1VS from resource file "TVDesign01.TVR" ***
+  // ListBox1VS := PScrollBar(RezFile.Get('WSStringMaker.ListBox1VS'));
+  Insert(ListBox1VS);
+
+  R.Assign(2, 10, 74, 20);
+  ListBox1 := TListBox.Init(R, ListBox1NumCols, ListBox1VS);
+  ListBox1.Options := ofSelectable or ofFirstClick or ofFramed;
+  ListBox1.GrowMode := gfNull;
+  ListBox1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ListBox1 from resource file "TVDesign01.TVR" ***
+  // ListBox1 := PListBox(RezFile.Get('WSStringMaker.ListBox1'));
+  // ListBox1.VScrollBar := ListBox1VS;
+  Insert(ListBox1);
+
+  R.Assign(3, 9, 16, 10);
+  Label3 := TLabel.Init(R, 'String ~L~ist', nil);
+  Label3.Options := ofPreProcess or ofPostProcess;
+  Label3.GrowMode := gfNull;
+  Label3.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label3 from resource file "TVDesign01.TVR" ***
+  // Label3 := PLabel(RezFile.Get('WSStringMaker.Label3'));
+  Insert(Label3);
+
+  R.Assign(12, 7, 74, 8);
+  InputLine3 := TInputLine.Init(R, 254);
+  InputLine3.Options := ofSelectable or ofFirstClick or ofFramed or ofVersion20;
+  InputLine3.GrowMode := gfNull;
+  InputLine3.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** InputLine3 from resource file "TVDesign01.TVR" ***
+  // InputLine3 := PInputLine(RezFile.Get('WSStringMaker.InputLine3'));
+  Insert(InputLine3);
+
+  R.Assign(52, 2, 63, 4);
+  Button1 := TButton.Init(R, '~A~dd', cmAddString, bfDefault);
+  Button1.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button1.GrowMode := gfNull;
+  Button1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button1.AmDefault := True;
+
+  // *** Button1 from resource file "TVDesign01.TVR" ***
+  // Button1 := PButton(RezFile.Get('WSStringMaker.Button1'));
+  Insert(Button1);
+
+  R.Assign(64, 2, 76, 4);
+  Button2 := TButton.Init(R, '~E~dit', cmEditStr, bfNormal);
+  Button2.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button2.GrowMode := gfNull;
+  Button2.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button2.AmDefault := False;
+
+  // *** Button2 from resource file "TVDesign01.TVR" ***
+  // Button2 := PButton(RezFile.Get('WSStringMaker.Button2'));
+  Insert(Button2);
+
+  R.Assign(57, 4, 69, 6);
+  Button3 := TButton.Init(R, '~D~elete', cmDelStr, bfNormal);
+  Button3.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button3.GrowMode := gfNull;
+  Button3.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button3.AmDefault := False;
+
+  // *** Button3 from resource file "TVDesign01.TVR" ***
+  // Button3 := PButton(RezFile.Get('WSStringMaker.Button3'));
+  Insert(Button3);
+
+  R.Assign(44, 21, 55, 23);
+  Button4 := TButton.Init(R, '~S~ave', cmOK, bfNormal);
+  Button4.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button4.GrowMode := gfNull;
+  Button4.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button4.AmDefault := False;
+
+  // *** Button4 from resource file "TVDesign01.TVR" ***
+  // Button4 := PButton(RezFile.Get('WSStringMaker.Button4'));
+  Insert(Button4);
+
+  R.Assign(58, 21, 69, 23);
+  Button5 := TButton.Init(R, '~C~ancel', cmCancel, bfNormal);
+  Button5.Options := ofSelectable or ofFirstClick or ofPreProcess or 
+             ofPostProcess;
+  Button5.GrowMode := gfNull;
+  Button5.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  Button5.AmDefault := False;
+
+  // *** Button5 from resource file "TVDesign01.TVR" ***
+  // Button5 := PButton(RezFile.Get('WSStringMaker.Button5'));
+  Insert(Button5);
+
+  R.Assign(2, 7, 11, 8);
+  Label4 := TLabel.Init(R, 'S~t~ring:', nil);
+  Label4.Options := ofFramed or ofPreProcess or ofPostProcess;
+  Label4.GrowMode := gfNull;
+  Label4.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** Label4 from resource file "TVDesign01.TVR" ***
+  // Label4 := PLabel(RezFile.Get('WSStringMaker.Label4'));
+  Insert(Label4);
+
+  R.Assign(33, 3, 36, 4);
+  History1 := THistory.Init(R, nil, IdHistory1);
+  History1.Options := ofFramed or ofPostProcess;
+  History1.GrowMode := gfNull;
+  History1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+  History1.AddRecToHistory := RecHistory1;
+
+  // *** History1 from resource file "TVDesign01.TVR" ***
+  // History1 := PHistory(RezFile.Get('WSStringMaker.History1'));
+  History1.RecordHistory('hcForm1');
+  History1.RecordHistory('hcDocx');
+  History1.RecordHistory('hcCopy');
+  History1.RecordHistory('hcCut');
+  History1.RecordHistory('hcPaste');
+  History1.RecordHistory('hcShowClipboard');
+  Insert(History1);
+
+  R.Assign(33, 5, 51, 6);
+  ParamText1 := TParamText.Init(R, #03'HC Ids.: (%d)'#13, 1);
+  ParamText1.Options := ofFramed;
+  ParamText1.GrowMode := gfNull;
+  ParamText1.DragMode := dmLimitLoX or dmLimitLoY or dmLimitHiX or dmLimitHiY;
+
+  // *** ParamText1 from resource file "TVDesign01.TVR" ***
+  // ParamText1 := PParamText(RezFile.Get('WSStringMaker.ParamText1'));
+  Insert(ParamText1);
+
+  Label1.link := InputLine1;
+  Label2.link := InputLine2;
+  Label3.link := ListBox1;
+  Label4.link := InputLine3;
+  History1.link := InputLine1;
+  SelectNext(False);
+end;
+
+constructor TWSStringMaker.Load(var S: TStream);
+var
+  view : PView;
+begin
+  inherited Load(S);
+
+  if Last <> nil then
+  begin
+    View := Last.Next;
+    ParamText1 := PParamText(view);
+    View := View.Next;
+    History1 := PHistory(view);
+    View := View.Next;
+    Label4 := PLabel(view);
+    View := View.Next;
+    Button5 := PButton(view);
+    View := View.Next;
+    Button4 := PButton(view);
+    View := View.Next;
+    Button3 := PButton(view);
+    View := View.Next;
+    Button2 := PButton(view);
+    View := View.Next;
+    Button1 := PButton(view);
+    View := View.Next;
+    InputLine3 := PInputLine(view);
+    View := View.Next;
+    Label3 := PLabel(view);
+    View := View.Next;
+    ListBox1 := PListBox(view);
+    View := View.Next;
+    ListBox1VS := PScrollBar(view);
+    View := View.Next;
+    Label2 := PLabel(view);
+    View := View.Next;
+    InputLine2 := PInputLine(view);
+    View := View.Next;
+    Label1 := PLabel(view);
+    View := View.Next;
+    InputLine1 := PInputLine(view);
+  end;
+
+  { Code to read the stream }
+end;
+
+destructor TWSStringMaker.Done;
+begin
+  inherited Done;
+end;
+
+function TWSStringMaker.Valid(Command: Word): Boolean;
+begin
+  Result := True;
+  if (Command = cmValid) then Exit;
+end;
+
+function TWSStringMaker.GetPalette: PPalette;
+begin
+  Result := inherited GetPalette;
+end;
+
+procedure TWSStringMaker.SetData(var Rec);
+var
+  Data  : TRec_WSStringMaker absolute Rec;
+begin
+  inherited SetData(Data);
+end;
+
+procedure TWSStringMaker.GetData(var Rec);
+var
+  Data  : TRec_WSStringMaker absolute Rec;
+begin
+  inherited GetData(Data);
+end;
+
+procedure TWSStringMaker.HandleEvent(var Event: TEvent);
+begin
+  inherited HandleEvent(Event);
+  case Event.What of
+    evMouseDown:
+      begin
+
+      end;
+    evKeyDown:
+      begin
+
+      end;
+    evCommand:
+      begin
+        case Event.Command of
+          cmAddString:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+          cmEditStr:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+          cmDelStr:
+            begin
+              { Enter the code here to process the command }
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+    evBroadCast:
+      begin
+        case Event.Command of
+          cmReceivedFocus:
+            begin
+              if Event.InfoPtr = InputLine1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = InputLine2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = InputLine3 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleasedFocus:
+            begin
+              if Event.InfoPtr = InputLine1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = InputLine2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = InputLine3 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmListItemSelected:
+            begin
+              if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmListItemChange:
+            begin
+              if Event.InfoPtr = ListBox1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+          cmRecordHistory:
+            begin
+              if Event.InfoPtr = History1 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmGrabDefault:
+            begin
+              if Event.InfoPtr = Button1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button3 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button4 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button5 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmReleaseDefault:
+            begin
+              if Event.InfoPtr = Button1 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button2 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button3 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button4 then
+              begin
+                { If required, enter the code }
+              end
+              else if Event.InfoPtr = Button5 then
+              begin
+                { If required, enter the code }
+              end;
+            end;
+          cmSelectedHistory:
+            begin
+              if Event.InfoPtr = History1 then
+              begin
+                { If required, enter the code }
+              end;
+              ClearEvent(Event);
+            end;
+        end;
+      end;
+  end;
+end;
+
+procedure TWSStringMaker.Store(var S : TStream);
+begin
+  inherited Store(S);
+  { Code for writing the stream }
+end;
+
+procedure RegisterWSStringMaker;
+begin
+  RWSStringMaker.VmtLink := NativeInt(TWSStringMaker);
+  RegisterType(RWSStringMaker);
+end;
+
+initialization
+  RegisterWSStringMaker;
+
+end.
+ --> End Code: 
+
+
+ ---> Warnings regarding undefined commands in the menu bar: 
+ --> Begin Warnings: 
+   --> WNG Control Id "MenuBar" cm Command: cmShowClipboard = 1030 NO associated with any form;
+ --> End Warnings: 
+

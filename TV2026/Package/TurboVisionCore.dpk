@@ -1,0 +1,76 @@
+package TurboVisionCore;
+
+{$R *.res}
+{$IFDEF IMPLICITBUILDING This IFDEF should not be used by users}
+{$ALIGN 8}
+{$ASSERTIONS ON}
+{$BOOLEVAL OFF}
+{$DEBUGINFO OFF}
+{$EXTENDEDSYNTAX ON}
+{$IMPORTEDDATA ON}
+{$IOCHECKS ON}
+{$LOCALSYMBOLS ON}
+{$LONGSTRINGS ON}
+{$OPENSTRINGS ON}
+{$OPTIMIZATION OFF}
+{$OVERFLOWCHECKS OFF}
+{$RANGECHECKS OFF}
+{$REFERENCEINFO ON}
+{$SAFEDIVIDE OFF}
+{$STACKFRAMES ON}
+{$TYPEDADDRESS OFF}
+{$VARSTRINGCHECKS ON}
+{$WRITEABLECONST OFF}
+{$MINENUMSIZE 1}
+{$IMAGEBASE $400000}
+{$DEFINE DEBUG}
+{$ENDIF IMPLICITBUILDING}
+{$IMPLICITBUILD ON}
+
+requires
+  rtl;
+
+contains
+  APP in '..\Source\APP.pas',
+  COLORSEL in '..\Source\COLORSEL.pas',
+  COLORTXT in '..\Source\COLORTXT.pas',
+  DIALOGS in '..\Source\DIALOGS.pas',
+  DRIVERS in '..\Source\DRIVERS.pas',
+  EDITORS in '..\Source\EDITORS.pas',
+  HISTLIST in '..\Source\HISTLIST.pas',
+  MEMORY in '..\Source\MEMORY.pas',
+  MENUS in '..\Source\MENUS.pas',
+  MSGBOX in '..\Source\MSGBOX.pas',
+  Objects in '..\Source\Objects.pas',
+  OSshell in '..\Source\OSshell.pas',
+  Outline in '..\Source\Outline.pas',
+  STDDLG in '..\Source\STDDLG.pas',
+  TextView in '..\Source\TextView.pas',
+  VALIDATE in '..\Source\VALIDATE.pas',
+  Views in '..\Source\Views.pas',
+  winclpb in '..\Source\winclpb.pas',
+  ASCIITab in '..\Source\anothers\ASCIITab.pas',
+  CALC in '..\Source\anothers\CALC.pas',
+  CALENDAR in '..\Source\anothers\CALENDAR.pas',
+  GADGETS in '..\Source\anothers\GADGETS.pas',
+  HelpFile in '..\Source\anothers\HelpFile.pas',
+  MouseDlg in '..\Source\anothers\MouseDlg.pas',
+  PUZZLE in '..\Source\anothers\PUZZLE.pas',
+  EQU in '..\Source\TVFM\EQU.pas',
+  DragDrop in '..\Source\TVFM\DragDrop.pas',
+  Globals in '..\Source\TVFM\Globals.pas',
+  FileCopy in '..\Source\TVFM\FileCopy.pas',
+  Gauges in '..\Source\TVFM\Gauges.pas',
+  Tools in '..\Source\TVFM\Tools.pas',
+  Assoc in '..\Source\TVFM\Assoc.pas',
+  ViewHex in '..\Source\TVFM\ViewHex.pas',
+  ViewText in '..\Source\TVFM\ViewText.pas',
+  DirView in '..\Source\TVFM\DirView.pas',
+  FileView in '..\Source\TVFM\FileView.pas',
+  InfoView in '..\Source\TVFM\InfoView.pas',
+  FileFind in '..\Source\TVFM\FileFind.pas',
+  Trash in '..\Source\TVFM\Trash.pas',
+  TreeWin in '..\Source\TVFM\TreeWin.pas',
+  Colors in '..\Source\TVFM\Colors.pas';
+
+end.

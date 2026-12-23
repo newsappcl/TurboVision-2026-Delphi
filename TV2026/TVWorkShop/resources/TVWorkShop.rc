@@ -1,0 +1,8 @@
+DPR   RCDATA TVTemplate.dpr
+DPROJ RCDATA TVTemplate.dproj
+GLBS  RCDATA TVTemplate.Globals.pas
+UNITS RCDATA TVTemplate.Owner.pas
+WSICO RCDATA TURBO.ICO
+ICO   ICON   TURBO.ICO
+TVWS  RCDATA TVWorkShop.TVR
+

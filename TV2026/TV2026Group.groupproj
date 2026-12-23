@@ -1,0 +1,312 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{17EE5606-6B80-42F7-8234-132B1418F44E}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="Package\TurboVisionCore.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="TVWorkShop\TVWorkShop.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVDesign01\TVDesign01.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVFM\GENRTVFM.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVFM\TVFM.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVHC\TVHC.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVRDemo\GENTVRDemo.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVRDemo\TVRDEMO.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\collect2.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\collect3.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\Resourc1.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\Resourc2.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\Import.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\WorkList.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\NewBack.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\Hinter.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\EndCmd.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\InsWin.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\TermTest.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\Drags.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\OutDir.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\PickList.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\TestValidateForm.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Demos\TVBasic\DemoTurboVision.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="TurboVisionCore">
+        <MSBuild Projects="Package\TurboVisionCore.dproj"/>
+    </Target>
+    <Target Name="TurboVisionCore:Clean">
+        <MSBuild Projects="Package\TurboVisionCore.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="TurboVisionCore:Make">
+        <MSBuild Projects="Package\TurboVisionCore.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="TVWorkShop">
+        <MSBuild Projects="TVWorkShop\TVWorkShop.dproj"/>
+    </Target>
+    <Target Name="TVWorkShop:Clean">
+        <MSBuild Projects="TVWorkShop\TVWorkShop.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="TVWorkShop:Make">
+        <MSBuild Projects="TVWorkShop\TVWorkShop.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="TVDesign01">
+        <MSBuild Projects="Demos\TVDesign01\TVDesign01.dproj"/>
+    </Target>
+    <Target Name="TVDesign01:Clean">
+        <MSBuild Projects="Demos\TVDesign01\TVDesign01.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="TVDesign01:Make">
+        <MSBuild Projects="Demos\TVDesign01\TVDesign01.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="GENRTVFM">
+        <MSBuild Projects="Demos\TVFM\GENRTVFM.dproj"/>
+    </Target>
+    <Target Name="GENRTVFM:Clean">
+        <MSBuild Projects="Demos\TVFM\GENRTVFM.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="GENRTVFM:Make">
+        <MSBuild Projects="Demos\TVFM\GENRTVFM.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="TVFM">
+        <MSBuild Projects="Demos\TVFM\TVFM.dproj"/>
+    </Target>
+    <Target Name="TVFM:Clean">
+        <MSBuild Projects="Demos\TVFM\TVFM.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="TVFM:Make">
+        <MSBuild Projects="Demos\TVFM\TVFM.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="TVHC">
+        <MSBuild Projects="Demos\TVHC\TVHC.dproj"/>
+    </Target>
+    <Target Name="TVHC:Clean">
+        <MSBuild Projects="Demos\TVHC\TVHC.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="TVHC:Make">
+        <MSBuild Projects="Demos\TVHC\TVHC.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="GENTVRDemo">
+        <MSBuild Projects="Demos\TVRDemo\GENTVRDemo.dproj"/>
+    </Target>
+    <Target Name="GENTVRDemo:Clean">
+        <MSBuild Projects="Demos\TVRDemo\GENTVRDemo.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="GENTVRDemo:Make">
+        <MSBuild Projects="Demos\TVRDemo\GENTVRDemo.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="TVRDEMO">
+        <MSBuild Projects="Demos\TVRDemo\TVRDEMO.dproj"/>
+    </Target>
+    <Target Name="TVRDEMO:Clean">
+        <MSBuild Projects="Demos\TVRDemo\TVRDEMO.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="TVRDEMO:Make">
+        <MSBuild Projects="Demos\TVRDemo\TVRDEMO.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="collect2">
+        <MSBuild Projects="Demos\TVBasic\collect2.dproj"/>
+    </Target>
+    <Target Name="collect2:Clean">
+        <MSBuild Projects="Demos\TVBasic\collect2.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="collect2:Make">
+        <MSBuild Projects="Demos\TVBasic\collect2.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="collect3">
+        <MSBuild Projects="Demos\TVBasic\collect3.dproj"/>
+    </Target>
+    <Target Name="collect3:Clean">
+        <MSBuild Projects="Demos\TVBasic\collect3.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="collect3:Make">
+        <MSBuild Projects="Demos\TVBasic\collect3.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Resourc1">
+        <MSBuild Projects="Demos\TVBasic\Resourc1.dproj"/>
+    </Target>
+    <Target Name="Resourc1:Clean">
+        <MSBuild Projects="Demos\TVBasic\Resourc1.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Resourc1:Make">
+        <MSBuild Projects="Demos\TVBasic\Resourc1.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Resourc2">
+        <MSBuild Projects="Demos\TVBasic\Resourc2.dproj"/>
+    </Target>
+    <Target Name="Resourc2:Clean">
+        <MSBuild Projects="Demos\TVBasic\Resourc2.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Resourc2:Make">
+        <MSBuild Projects="Demos\TVBasic\Resourc2.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Import">
+        <MSBuild Projects="Demos\TVBasic\Import.dproj"/>
+    </Target>
+    <Target Name="Import:Clean">
+        <MSBuild Projects="Demos\TVBasic\Import.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Import:Make">
+        <MSBuild Projects="Demos\TVBasic\Import.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="WorkList">
+        <MSBuild Projects="Demos\TVBasic\WorkList.dproj"/>
+    </Target>
+    <Target Name="WorkList:Clean">
+        <MSBuild Projects="Demos\TVBasic\WorkList.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="WorkList:Make">
+        <MSBuild Projects="Demos\TVBasic\WorkList.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="NewBack">
+        <MSBuild Projects="Demos\TVBasic\NewBack.dproj"/>
+    </Target>
+    <Target Name="NewBack:Clean">
+        <MSBuild Projects="Demos\TVBasic\NewBack.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="NewBack:Make">
+        <MSBuild Projects="Demos\TVBasic\NewBack.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Hinter">
+        <MSBuild Projects="Demos\TVBasic\Hinter.dproj"/>
+    </Target>
+    <Target Name="Hinter:Clean">
+        <MSBuild Projects="Demos\TVBasic\Hinter.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Hinter:Make">
+        <MSBuild Projects="Demos\TVBasic\Hinter.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="EndCmd">
+        <MSBuild Projects="Demos\TVBasic\EndCmd.dproj"/>
+    </Target>
+    <Target Name="EndCmd:Clean">
+        <MSBuild Projects="Demos\TVBasic\EndCmd.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="EndCmd:Make">
+        <MSBuild Projects="Demos\TVBasic\EndCmd.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="InsWin">
+        <MSBuild Projects="Demos\TVBasic\InsWin.dproj"/>
+    </Target>
+    <Target Name="InsWin:Clean">
+        <MSBuild Projects="Demos\TVBasic\InsWin.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="InsWin:Make">
+        <MSBuild Projects="Demos\TVBasic\InsWin.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="TermTest">
+        <MSBuild Projects="Demos\TVBasic\TermTest.dproj"/>
+    </Target>
+    <Target Name="TermTest:Clean">
+        <MSBuild Projects="Demos\TVBasic\TermTest.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="TermTest:Make">
+        <MSBuild Projects="Demos\TVBasic\TermTest.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Drags">
+        <MSBuild Projects="Demos\TVBasic\Drags.dproj"/>
+    </Target>
+    <Target Name="Drags:Clean">
+        <MSBuild Projects="Demos\TVBasic\Drags.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Drags:Make">
+        <MSBuild Projects="Demos\TVBasic\Drags.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="OutDir">
+        <MSBuild Projects="Demos\TVBasic\OutDir.dproj"/>
+    </Target>
+    <Target Name="OutDir:Clean">
+        <MSBuild Projects="Demos\TVBasic\OutDir.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="OutDir:Make">
+        <MSBuild Projects="Demos\TVBasic\OutDir.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="PickList">
+        <MSBuild Projects="Demos\TVBasic\PickList.dproj"/>
+    </Target>
+    <Target Name="PickList:Clean">
+        <MSBuild Projects="Demos\TVBasic\PickList.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="PickList:Make">
+        <MSBuild Projects="Demos\TVBasic\PickList.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="TestValidateForm">
+        <MSBuild Projects="Demos\TVBasic\TestValidateForm.dproj"/>
+    </Target>
+    <Target Name="TestValidateForm:Clean">
+        <MSBuild Projects="Demos\TVBasic\TestValidateForm.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="TestValidateForm:Make">
+        <MSBuild Projects="Demos\TVBasic\TestValidateForm.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="DemoTurboVision">
+        <MSBuild Projects="Demos\TVBasic\DemoTurboVision.dproj"/>
+    </Target>
+    <Target Name="DemoTurboVision:Clean">
+        <MSBuild Projects="Demos\TVBasic\DemoTurboVision.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="DemoTurboVision:Make">
+        <MSBuild Projects="Demos\TVBasic\DemoTurboVision.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="TurboVisionCore;TVWorkShop;TVDesign01;GENRTVFM;TVFM;TVHC;GENTVRDemo;TVRDEMO;collect2;collect3;Resourc1;Resourc2;Import;WorkList;NewBack;Hinter;EndCmd;InsWin;TermTest;Drags;OutDir;PickList;TestValidateForm;DemoTurboVision"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="TurboVisionCore:Clean;TVWorkShop:Clean;TVDesign01:Clean;GENRTVFM:Clean;TVFM:Clean;TVHC:Clean;GENTVRDemo:Clean;TVRDEMO:Clean;collect2:Clean;collect3:Clean;Resourc1:Clean;Resourc2:Clean;Import:Clean;WorkList:Clean;NewBack:Clean;Hinter:Clean;EndCmd:Clean;InsWin:Clean;TermTest:Clean;Drags:Clean;OutDir:Clean;PickList:Clean;TestValidateForm:Clean;DemoTurboVision:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="TurboVisionCore:Make;TVWorkShop:Make;TVDesign01:Make;GENRTVFM:Make;TVFM:Make;TVHC:Make;GENTVRDemo:Make;TVRDEMO:Make;collect2:Make;collect3:Make;Resourc1:Make;Resourc2:Make;Import:Make;WorkList:Make;NewBack:Make;Hinter:Make;EndCmd:Make;InsWin:Make;TermTest:Make;Drags:Make;OutDir:Make;PickList:Make;TestValidateForm:Make;DemoTurboVision:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>
