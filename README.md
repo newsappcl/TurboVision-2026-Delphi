@@ -79,3 +79,9 @@ TV2026/
 ## 📄 License
 
 This project is distributed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+## 📄 License & Copyright Notice
+
+* **Original Work & New Tools (MIT License):** All newly developed tools, components, and adaptations created for this project—including **TV WorkShop**, **TVInstaller**, the 32/64-bit Windows Console/Clipboard layer, 32-bit buffer extensions, and sample templates—are licensed under the **MIT License** (see the [LICENSE](LICENSE) file for details).
+* **Base Turbo Vision RTL Units:** The core RTL units (`Source/` and classic utilities in `Source/anothers/`) are a 32/64-bit Delphi port derived from the classic Borland Pascal 7.0 Turbo Vision source code. Original copyright notices (`Copyright (c) 1992 Borland International`) have been preserved in those files for historical attribution and educational/preservation purposes, and remain subject to Borland/Embarcadero's original terms.
+
